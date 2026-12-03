@@ -1,1223 +1,899 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BOMFIM POKER TOUR - Contador de Blinds</title>
-    <!-- Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fontes Inter e JetBrains Mono para números tabulares -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome para ícones -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    }
-                }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOMFIM POKER TOUR - Contador de Blinds</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            felt: {
+              950: '#050d09',
+              900: '#091811',
+              800: '#0f261b',
+            },
+            pokerGold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
             }
+          }
         }
-    </script>
-
-    <style>
-        /* Estilo base de alto contraste para visualização em TV, monitor e dispositivos móveis */
-        body {
-            background-color: #060a12;
-            color: #f8fafc;
-            overflow-x: hidden;
-            user-select: none;
-        }
-
-        /* Garante largura fixa para cada dígito durante a contagem regressiva */
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
-        }
-
-        /* Fundo sutil inspirado em mesas de poker sem elementos de distração */
-        .poker-stage-bg {
-            background-image:
-                radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.14) 0%, transparent 58%),
-                radial-gradient(circle at 85% 95%, rgba(245, 158, 11, 0.06) 0%, transparent 45%);
-        }
-
-        /* Barra de rolagem discreta */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #475569;
-        }
-
-        @keyframes urgentPulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.58; }
-        }
-        .animate-urgent {
-            animation: urgentPulse 1s infinite;
-        }
-    </style>
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #06090c;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      user-select: none;
+    }
+    .tabular-clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.92) 0%, rgba(10, 15, 25, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+    }
+    .felt-glow {
+      background: radial-gradient(circle at 50% 35%, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0.03) 45%, transparent 72%);
+    }
+    .break-glow {
+      background: radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.18) 0%, rgba(245, 158, 11, 0.04) 45%, transparent 72%);
+    }
+    .urgent-pulse {
+      animation: urgentPulse 0.85s ease-in-out infinite;
+    }
+    @keyframes urgentPulse {
+      0%, 100% { color: #f8fafc; text-shadow: 0 0 0 rgba(239, 68, 68, 0); }
+      50% { color: #fca5a5; text-shadow: 0 0 36px rgba(239, 68, 68, 0.65); }
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b1017; }
+    ::-webkit-scrollbar-thumb { background: #263244; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #374863; }
+  </style>
 </head>
-<body class="poker-stage-bg min-h-screen flex flex-col justify-between antialiased">
+<body class="min-h-screen flex flex-col justify-between bg-[#06090c] text-slate-100">
 
-    <!-- Container para notificações discretas (sem alert()) -->
-    <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- Modal de Confirmação Customizado (substitui confirm() nativo) -->
-    <div id="confirmModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
-            <div class="flex items-center gap-3 text-amber-400 mb-3">
-                <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
-                <h3 id="confirmTitle" class="text-lg font-bold text-white">Confirmar Ação</h3>
-            </div>
-            <p id="confirmMessage" class="text-slate-300 text-sm mb-6 leading-relaxed"></p>
-            <div class="flex justify-end gap-3">
-                <button id="confirmCancelBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm transition">
-                    Cancelar
-                </button>
-                <button id="confirmOkBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition shadow-lg shadow-emerald-950/50">
-                    Confirmar
-                </button>
-            </div>
+  <!-- Barra superior -->
+  <header class="w-full border-b border-white/10 bg-[#0b1017]/90 backdrop-blur-md px-4 sm:px-7 py-3.5 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-800 flex items-center justify-center shadow-lg shadow-emerald-950/60 border border-emerald-400/25">
+          <i class="fa-solid fa-spade text-white text-lg"></i>
         </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-black tracking-wider text-white uppercase">BOMFIM POKER TOUR</h1>
+            <span class="text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              12/12/2026
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Contador de Blinds • Sem Anúncios • Sem Ante</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <button id="btnTogglePlayers" onclick="togglePlayersDrawer()" class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-white/10 transition flex items-center gap-2 cursor-pointer" title="Mostrar ou ocultar painel de jogadores e stack médio">
+          <i class="fa-solid fa-users text-emerald-400"></i>
+          <span>Jogadores</span>
+        </button>
+
+        <button id="btnOpenEditor" onclick="openEditorModal()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs sm:text-sm font-bold border border-amber-400/30 transition flex items-center gap-2 cursor-pointer" title="Editar blinds, tempos, adicionar ou remover níveis">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Editar Blinds</span>
+        </button>
+
+        <button id="btnSoundToggle" onclick="toggleSound()" class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-white/10 transition flex items-center justify-center cursor-pointer" title="Ativar/Desativar sons">
+          <i id="soundIcon" class="fa-solid fa-volume-high text-emerald-400"></i>
+        </button>
+
+        <button id="btnFullscreen" onclick="toggleFullscreen()" class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-white/10 transition flex items-center justify-center cursor-pointer" title="Tela cheia">
+          <i id="fullscreenIcon" class="fa-solid fa-expand"></i>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <!-- Modal Editor Completo de Blinds, Intervalos e Parâmetros do Torneio -->
-    <div id="settingsModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-40 hidden items-center justify-center p-2 sm:p-6">
-        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+  <!-- Área principal -->
+  <main id="mainStage" class="flex-1 flex flex-col justify-center items-center px-4 sm:px-8 py-6 sm:py-8 felt-glow transition-colors duration-500">
+    <div class="w-full max-w-6xl mx-auto flex flex-col items-center">
 
-            <!-- Cabeçalho do Editor -->
-            <div class="px-5 sm:px-6 py-4 bg-slate-950/75 border-b border-slate-800 flex items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                        <i class="fa-solid fa-sliders text-lg"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-bold text-white">Editor de Blinds & Estrutura</h2>
-                        <p class="text-xs text-slate-400">Adicione, remova, reordene ou edite Small Blind, Big Blind e durações (sem Ante).</p>
-                    </div>
-                </div>
-                <button onclick="closeSettingsModal()" aria-label="Fechar editor" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
+      <!-- Indicador de nível e status -->
+      <div class="flex flex-wrap items-center justify-center gap-3 mb-4 sm:mb-6">
+        <span id="levelBadge" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-widest bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+          NÍVEL 1
+        </span>
+        <span id="statusBadge" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-white/10">
+          PAUSADO
+        </span>
+        <span id="totalLevelsBadge" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900/90 text-slate-400 border border-white/10">
+          Nível 1 de 16
+        </span>
+      </div>
 
-            <!-- Barra de Ações Rápidas de Níveis e Tempo Padrão -->
-            <div class="px-5 sm:px-6 py-3 bg-slate-800/40 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="addLevel(false)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
-                        <i class="fa-solid fa-plus"></i> Adicionar Nível
-                    </button>
-                    <button onclick="addLevel(true)" class="px-3.5 py-2 rounded-xl bg-amber-600/90 hover:bg-amber-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
-                        <i class="fa-solid fa-mug-hot"></i> Adicionar Intervalo
-                    </button>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2">
-                    <div class="flex items-center bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 gap-2">
-                        <span class="text-xs text-slate-400">Tempo padrão (min):</span>
-                        <input type="number" id="bulkMinutesInput" value="15" min="1" max="180" class="w-14 bg-slate-800 text-white text-center text-xs font-bold rounded-lg py-1 border border-slate-600 focus:outline-none focus:border-emerald-500">
-                        <button onclick="applyBulkDuration()" class="text-xs bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-semibold px-2.5 py-1 rounded-lg transition">
-                            Aplicar a todos
-                        </button>
-                    </div>
-
-                    <select id="presetSelect" onchange="applyPreset(this.value)" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs font-medium rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500">
-                        <option value="">Ritmos Prontos...</option>
-                        <option value="turbo">Turbo (10 min)</option>
-                        <option value="regular">Regular (15 min)</option>
-                        <option value="deep">Deepstack (20 min)</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Dados do Torneio e Stacks (para cálculo do Stack Médio) -->
-            <div class="px-5 sm:px-6 py-3 bg-slate-900/90 border-b border-slate-800 grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <div>
-                    <label class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Nome do Torneio</label>
-                    <input type="text" id="inputTournamentName" oninput="updateTournamentMeta()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:border-emerald-500">
-                </div>
-                <div>
-                    <label class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Subtítulo / Data</label>
-                    <input type="text" id="inputTournamentSub" oninput="updateTournamentMeta()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
-                </div>
-                <div>
-                    <label class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Stack Inicial (Buy-in)</label>
-                    <input type="number" id="inputStartingStack" oninput="updateTournamentMeta()" step="1000" min="0" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-emerald-500">
-                </div>
-                <div>
-                    <label class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Stack Rebuy / Add-on</label>
-                    <input type="number" id="inputRebuyStack" oninput="updateTournamentMeta()" step="1000" min="0" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-emerald-500">
-                </div>
-            </div>
-
-            <!-- Tabela Editável de Níveis (Apenas Small Blind e Big Blind, sem Ante) -->
-            <div class="flex-1 overflow-y-auto p-4 sm:p-6">
-                <div class="overflow-x-auto rounded-xl border border-slate-800">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-950 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
-                                <th class="py-3 px-3 text-center w-16">Nível</th>
-                                <th class="py-3 px-3 w-32">Tipo</th>
-                                <th class="py-3 px-3 w-32">Duração (min)</th>
-                                <th class="py-3 px-3">Small Blind</th>
-                                <th class="py-3 px-3">Big Blind</th>
-                                <th class="py-3 px-3 text-right w-32">Ordenar / Excluir</th>
-                            </tr>
-                        </thead>
-                        <tbody id="levelsTableBody" class="divide-y divide-slate-800/80 text-sm">
-                            <!-- Linhas geradas dinamicamente via JS -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Rodapé do Editor -->
-            <div class="px-5 sm:px-6 py-4 bg-slate-950/75 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
-                <span class="text-xs text-slate-400">
-                    <i class="fa-solid fa-floppy-disk text-emerald-400 mr-1"></i>
-                    Salvo automaticamente no navegador.
-                </span>
-                <button onclick="closeSettingsModal()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition shadow-lg shadow-emerald-950/40">
-                    Concluir
-                </button>
-            </div>
+      <!-- Relógio principal -->
+      <div class="w-full glass-panel rounded-3xl px-4 sm:px-10 py-7 sm:py-10 flex flex-col items-center text-center relative overflow-hidden">
+        <div id="clockDisplay" class="tabular-clock text-[4.5rem] xs:text-[6rem] sm:text-[8.5rem] md:text-[10.5rem] lg:text-[12rem] font-extrabold text-white select-none">
+          15:00
         </div>
+
+        <!-- Barra de progresso do nível -->
+        <div class="w-full max-w-3xl h-2.5 bg-slate-800/90 rounded-full overflow-hidden mt-6 mb-7 border border-white/5">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-amber-400 transition-all duration-300 rounded-full" style="width: 100%;"></div>
+        </div>
+
+        <!-- Blinds atuais ou aviso de intervalo -->
+        <div id="blindBox" class="w-full max-w-4xl grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+          <div class="rounded-2xl bg-slate-900/80 border border-white/10 px-6 py-4 sm:py-5 flex flex-col items-center justify-center">
+            <span class="text-xs sm:text-sm font-bold uppercase tracking-widest text-slate-400 mb-1">Small Blind</span>
+            <span id="smallBlindValue" class="text-3xl sm:text-5xl font-black text-emerald-400 font-mono">25</span>
+          </div>
+          <div class="rounded-2xl bg-slate-900/80 border border-white/10 px-6 py-4 sm:py-5 flex flex-col items-center justify-center">
+            <span class="text-xs sm:text-sm font-bold uppercase tracking-widest text-slate-400 mb-1">Big Blind</span>
+            <span id="bigBlindValue" class="text-3xl sm:text-5xl font-black text-amber-400 font-mono">50</span>
+          </div>
+        </div>
+
+        <div id="breakBox" class="hidden w-full max-w-3xl rounded-2xl bg-amber-500/10 border border-amber-400/30 px-6 py-6 text-center">
+          <div class="text-amber-300 text-2xl sm:text-4xl font-black uppercase tracking-wider mb-1">
+            <i class="fa-solid fa-mug-hot mr-2"></i>INTERVALO DO TORNEIO
+          </div>
+          <p class="text-slate-300 text-sm sm:text-base">Pausa para descanso, rebuys, add-ons ou recomposição de fichas.</p>
+        </div>
+
+        <!-- Controles do relógio -->
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-8">
+          <button id="btnPrevLevel" onclick="prevLevel()" class="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-white/10 transition flex items-center gap-2 cursor-pointer" title="Nível anterior">
+            <i class="fa-solid fa-backward-step"></i>
+            <span class="hidden sm:inline">Anterior</span>
+          </button>
+
+          <button id="btnStartPause" onclick="toggleStartPause()" class="px-8 sm:px-10 py-3.5 sm:py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-base sm:text-lg uppercase tracking-wider shadow-lg shadow-emerald-950/70 transition flex items-center gap-2.5 cursor-pointer">
+            <i id="startPauseIcon" class="fa-solid fa-play"></i>
+            <span id="startPauseText">Iniciar</span>
+          </button>
+
+          <button id="btnResetLevel" onclick="resetCurrentLevel()" class="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-white/10 transition flex items-center gap-2 cursor-pointer" title="Reiniciar tempo do nível atual">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span class="hidden sm:inline">Reiniciar</span>
+          </button>
+
+          <button id="btnNextLevel" onclick="nextLevel()" class="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-white/10 transition flex items-center gap-2 cursor-pointer" title="Próximo nível">
+            <span class="hidden sm:inline">Próximo</span>
+            <i class="fa-solid fa-forward-step"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Próximo nível -->
+      <div class="w-full max-w-4xl mt-5 rounded-2xl bg-slate-900/75 border border-white/10 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400">
+          <i class="fa-solid fa-forward text-amber-400"></i>
+          <span>Próximo Nível:</span>
+        </div>
+        <div id="nextLevelSummary" class="text-sm sm:text-base font-bold text-slate-200 font-mono">
+          Nível 2 • SB 50 / BB 100 (15 min)
+        </div>
+      </div>
+
+      <!-- Painel opcional de jogadores e stack médio -->
+      <section id="playersPanel" class="hidden w-full max-w-5xl mt-5 glass-panel rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+            <i class="fa-solid fa-users text-emerald-400"></i>
+            Controle de Jogadores & Stack Médio
+          </h2>
+          <button onclick="resetPlayersStats()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition cursor-pointer">
+            <i class="fa-solid fa-trash-can mr-1"></i>Zerar Contadores
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
+          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3.5 flex flex-col items-center">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-2">Restantes</span>
+            <div class="flex items-center gap-3">
+              <button onclick="changeStat('playersLeft', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">-</button>
+              <span id="statPlayersLeft" class="text-2xl font-black font-mono text-white">0</span>
+              <button onclick="changeStat('playersLeft', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">+</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3.5 flex flex-col items-center">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-2">Entradas</span>
+            <div class="flex items-center gap-3">
+              <button onclick="changeStat('entries', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">-</button>
+              <span id="statEntries" class="text-2xl font-black font-mono text-emerald-400">0</span>
+              <button onclick="changeStat('entries', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">+</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3.5 flex flex-col items-center">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-2">Rebuys</span>
+            <div class="flex items-center gap-3">
+              <button onclick="changeStat('rebuys', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">-</button>
+              <span id="statRebuys" class="text-2xl font-black font-mono text-amber-400">0</span>
+              <button onclick="changeStat('rebuys', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">+</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3.5 flex flex-col items-center">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-2">Add-ons</span>
+            <div class="flex items-center gap-3">
+              <button onclick="changeStat('addons', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">-</button>
+              <span id="statAddons" class="text-2xl font-black font-mono text-sky-400">0</span>
+              <button onclick="changeStat('addons', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">+</button>
+            </div>
+          </div>
+
+          <div class="col-span-2 sm:col-span-1 bg-slate-900/90 border border-emerald-500/25 rounded-xl p-3.5 flex flex-col items-center justify-center">
+            <span class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold mb-1">Stack Médio</span>
+            <span id="statAvgStack" class="text-xl sm:text-2xl font-black font-mono text-white">0</span>
+            <div class="mt-1.5 flex items-center gap-1 text-[11px] text-slate-400">
+              <span>Fichas:</span>
+              <input id="inputStartingChips" type="number" min="100" step="100" value="10000" onchange="updateStartingChips(this.value)" class="w-20 bg-slate-800 border border-white/10 rounded px-1.5 py-0.5 text-right font-mono text-slate-200 text-xs" />
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
+  </main>
 
-    <!-- ================= CABEÇALHO ================= -->
-    <header class="w-full border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md px-4 sm:px-8 py-3 sm:py-4">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+  <!-- Rodapé -->
+  <footer class="w-full border-t border-white/10 bg-[#0b1017]/80 px-4 py-3 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span><strong>BOMFIM POKER TOUR</strong> • Campeonato 12/12/2026</span>
+      <span>Atalho: <strong>Espaço</strong> inicia/pausa • Salvamento automático no navegador</span>
+    </div>
+  </footer>
 
-            <!-- Identificação do Torneio -->
-            <div class="flex items-center gap-3 sm:gap-4">
-                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center shadow-lg shadow-emerald-950 border border-emerald-400/30 shrink-0">
-                    <i class="fa-solid fa-spade text-white text-xl sm:text-2xl"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2.5">
-                        <h1 id="displayTournamentName" class="text-xl sm:text-3xl font-black tracking-tight text-white uppercase">
-                            BOMFIM POKER TOUR
-                        </h1>
-                        <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                            12/12/2026
-                        </span>
-                    </div>
-                    <p id="displayTournamentSub" class="text-xs sm:text-sm text-emerald-400 font-semibold">
-                        Campeonato Oficial de Poker
-                    </p>
-                </div>
-            </div>
-
-            <!-- Botões de Ação no Topo -->
-            <div class="flex items-center gap-2 sm:gap-2.5">
-                <!-- Exibir/Ocultar Painel de Jogadores & Stack Médio (Recolhido por padrão) -->
-                <button id="toggleStatsBtn" onclick="toggleStatsPanel()" title="Exibir ou ocultar painel de jogadores e stack médio" class="px-3.5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
-                    <i class="fa-solid fa-users text-emerald-400"></i>
-                    <span class="hidden md:inline">Jogadores</span>
-                </button>
-
-                <!-- Abrir Editor de Blinds -->
-                <button onclick="openSettingsModal()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-bold flex items-center gap-2 transition">
-                    <i class="fa-solid fa-sliders"></i>
-                    <span>Editar Blinds</span>
-                </button>
-
-                <!-- Mudo / Som -->
-                <button id="soundToggleBtn" onclick="toggleSound()" aria-label="Ativar ou desativar som" title="Ativar/Desativar Alertas Sonoros" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition">
-                    <i id="soundIcon" class="fa-solid fa-volume-high text-emerald-400"></i>
-                </button>
-
-                <!-- Tela Cheia -->
-                <button onclick="toggleFullscreen()" aria-label="Alternar tela cheia" title="Tela Cheia" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition">
-                    <i id="fullscreenIcon" class="fa-solid fa-expand"></i>
-                </button>
-            </div>
+  <!-- Modal de edição de blinds e níveis -->
+  <div id="editorModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="w-full max-w-5xl glass-panel rounded-3xl border border-white/15 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="px-5 sm:px-7 py-4 border-b border-white/10 flex items-center justify-between bg-slate-900/90">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black uppercase tracking-wider text-white flex items-center gap-2.5">
+            <i class="fa-solid fa-sliders text-amber-400"></i>
+            Editar Estrutura de Blinds e Tempos
+          </h2>
+          <p class="text-xs text-slate-400">Adicione quantos níveis precisar, altere valores ou defina um tempo padrão para todos.</p>
         </div>
-    </header>
+        <button onclick="closeEditorModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
 
-    <!-- ================= ÁREA PRINCIPAL ================= -->
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center gap-5">
-
-        <div id="clockGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-
-            <!-- Coluna do Relógio Principal -->
-            <div id="mainClockColumn" class="lg:col-span-12 flex flex-col justify-between bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl transition-all duration-300">
-
-                <!-- Linha Superior: Nível Atual, Status, Tempo Decorrido e Próximo Intervalo -->
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 pb-4">
-                    <div class="flex items-center gap-3">
-                        <span id="levelBadge" class="px-4 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-extrabold text-base sm:text-xl tracking-wider uppercase">
-                            NÍVEL 1
-                        </span>
-                        <span id="statusBadge" class="px-3 py-1 rounded-lg bg-amber-500/15 text-amber-400 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-amber-400"></span> PAUSADO
-                        </span>
-                    </div>
-
-                    <div class="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm">
-                        <div class="text-right">
-                            <span class="text-slate-400 block text-[11px] uppercase tracking-wider">Tempo Decorrido</span>
-                            <span id="elapsedTimeDisplay" class="font-mono font-bold text-slate-200 tabular-nums text-sm sm:text-base">00:00:00</span>
-                        </div>
-                        <div class="h-7 w-px bg-slate-800"></div>
-                        <div class="text-right">
-                            <span class="text-slate-400 block text-[11px] uppercase tracking-wider">Próximo Intervalo</span>
-                            <span id="nextBreakDisplay" class="font-mono font-bold text-amber-400 tabular-nums text-sm sm:text-base">--:--</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- RELÓGIO REGRESSIVO GIGANTE (NUMERAL TABULAR PARA TV/MONITOR) -->
-                <div class="my-5 sm:my-7 flex flex-col items-center justify-center text-center">
-                    <div id="timerDisplay" class="font-mono font-extrabold text-[5.5rem] sm:text-[9rem] xl:text-[11.5rem] leading-none tracking-tight text-white tabular-nums drop-shadow-[0_6px_28px_rgba(0,0,0,0.65)] transition-colors duration-300">
-                        15:00
-                    </div>
-
-                    <!-- Barra de Progresso do Nível -->
-                    <div class="w-full max-w-4xl h-3.5 bg-slate-950 rounded-full overflow-hidden mt-5 sm:mt-7 p-0.5 border border-slate-800">
-                        <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full transition-all duration-500 ease-linear" style="width: 100%;"></div>
-                    </div>
-                </div>
-
-                <!-- BLINDS ATUAIS (SMALL BLIND / BIG BLIND) -->
-                <div class="bg-slate-950/85 border border-slate-800/90 rounded-2xl p-4 sm:p-6 text-center">
-                    <div class="text-xs sm:text-sm font-bold uppercase tracking-[0.22em] text-slate-400 mb-1.5">
-                        BLINDS ATUAIS (SB / BB)
-                    </div>
-                    <div id="currentBlindsDisplay" class="font-mono font-extrabold text-4xl sm:text-6xl xl:text-7xl text-emerald-400 tracking-tight tabular-nums">
-                        100 / 200
-                    </div>
-                </div>
-
-                <!-- PRÓXIMO NÍVEL OU PRÓXIMO INTERVALO -->
-                <div class="mt-4 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 px-2">
-                    <div class="flex items-center gap-2 text-slate-400 text-xs sm:text-sm font-bold uppercase tracking-wider">
-                        <i class="fa-solid fa-forward-step text-emerald-500"></i>
-                        <span>Próximo Nível:</span>
-                    </div>
-                    <div id="nextLevelDisplay" class="font-mono font-bold text-lg sm:text-2xl text-slate-200 tabular-nums">
-                        200 / 400
-                    </div>
-                </div>
-            </div>
-
-            <!-- Painel Lateral Recolhido por Padrão: Jogadores, Entradas, Rebuys, Add-ons e Stack Médio -->
-            <aside id="statsPanelColumn" class="lg:col-span-4 hidden flex-col justify-between bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl">
-                <div>
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-3.5 mb-4">
-                        <h2 class="text-base font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
-                            <i class="fa-solid fa-users text-emerald-400"></i> Jogadores & Fichas
-                        </h2>
-                        <button onclick="toggleStatsPanel()" title="Ocultar painel" class="text-xs text-slate-400 hover:text-white transition">
-                            <i class="fa-solid fa-eye-slash"></i>
-                        </button>
-                    </div>
-
-                    <div class="space-y-3">
-                        <!-- Jogadores Restantes e Entradas -->
-                        <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-4">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Jogadores Restantes</span>
-                                <span class="text-xs text-emerald-400 font-semibold" id="playersRatioText">18 / 18</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-3">
-                                <div class="flex items-center gap-2">
-                                    <button onclick="adjustStat('activePlayers', -1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-red-500/20 hover:text-red-400 border border-slate-700 text-slate-300 font-bold transition flex items-center justify-center">
-                                        <i class="fa-solid fa-minus"></i>
-                                    </button>
-                                    <span id="statActivePlayers" class="font-mono font-extrabold text-2xl sm:text-3xl text-white w-12 text-center tabular-nums">18</span>
-                                    <button onclick="adjustStat('activePlayers', 1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-emerald-500/20 hover:text-emerald-400 border border-slate-700 text-slate-300 font-bold transition flex items-center justify-center">
-                                        <i class="fa-solid fa-plus"></i>
-                                    </button>
-                                </div>
-                                <div class="text-right">
-                                    <span class="block text-[11px] text-slate-400 uppercase">Entradas</span>
-                                    <div class="flex items-center justify-end gap-1.5 mt-0.5">
-                                        <button onclick="adjustStat('totalEntries', -1)" class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">-</button>
-                                        <span id="statTotalEntries" class="font-mono font-bold text-base text-slate-200 w-7 text-center tabular-nums">18</span>
-                                        <button onclick="adjustStat('totalEntries', 1)" class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">+</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Rebuys e Add-ons -->
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3.5">
-                                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Rebuys</span>
-                                <div class="flex items-center justify-between">
-                                    <button onclick="adjustStat('rebuys', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition">-</button>
-                                    <span id="statRebuys" class="font-mono font-extrabold text-xl text-white tabular-nums">0</span>
-                                    <button onclick="adjustStat('rebuys', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-emerald-600/30 text-emerald-400 font-bold transition">+</button>
-                                </div>
-                            </div>
-
-                            <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3.5">
-                                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Add-ons</span>
-                                <div class="flex items-center justify-between">
-                                    <button onclick="adjustStat('addons', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition">-</button>
-                                    <span id="statAddons" class="font-mono font-extrabold text-xl text-white tabular-nums">0</span>
-                                    <button onclick="adjustStat('addons', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-emerald-600/30 text-emerald-400 font-bold transition">+</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Stack Médio Calculado Automaticamente -->
-                        <div class="bg-gradient-to-br from-slate-950 to-slate-900 border border-amber-500/25 rounded-2xl p-4">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Stack Médio</span>
-                                <i class="fa-solid fa-coins text-amber-400/80"></i>
-                            </div>
-                            <div id="avgStackDisplay" class="font-mono font-extrabold text-2xl sm:text-3xl text-white tabular-nums">
-                                20.000
-                            </div>
-                            <div class="mt-2 pt-2 border-t border-slate-800/80 flex justify-between text-xs text-slate-400">
-                                <span>Total de Fichas:</span>
-                                <span id="totalChipsDisplay" class="font-mono font-semibold text-slate-300 tabular-nums">360.000</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Lista Compacta de Níveis -->
-                <div class="mt-4 pt-3 border-t border-slate-800">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Estrutura Rápida</span>
-                        <button onclick="openSettingsModal()" class="text-[11px] text-emerald-400 hover:underline font-semibold">Editar</button>
-                    </div>
-                    <div id="miniScheduleList" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
-                </div>
-            </aside>
+      <!-- Ferramentas rápidas -->
+      <div class="px-5 sm:px-7 py-3.5 bg-slate-950/60 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="addEditorLevel(false)" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold border border-emerald-400/30 flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-plus"></i> Adicionar Nível
+          </button>
+          <button onclick="addEditorLevel(true)" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold border border-amber-400/30 flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-mug-hot"></i> Adicionar Intervalo
+          </button>
+          <button onclick="restoreDefaultStructure()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-white/10 flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-rotate"></i> Estrutura Padrão
+          </button>
         </div>
 
-        <!-- ================= BARRA DE CONTROLES INFERIOR ================= -->
-        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
-
-            <!-- Nível Anterior / Próximo Nível -->
-            <div class="flex items-center gap-2">
-                <button onclick="prevLevel()" title="Nível Anterior (Seta Esquerda)" class="px-3.5 sm:px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-semibold text-xs sm:text-sm flex items-center gap-2 transition">
-                    <i class="fa-solid fa-backward-step"></i>
-                    <span class="hidden sm:inline">Nível Anterior</span>
-                </button>
-                <button onclick="nextLevel()" title="Próximo Nível (Seta Direita)" class="px-3.5 sm:px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-semibold text-xs sm:text-sm flex items-center gap-2 transition">
-                    <span class="hidden sm:inline">Próximo Nível</span>
-                    <i class="fa-solid fa-forward-step"></i>
-                </button>
-            </div>
-
-            <!-- Botão Principal Iniciar/Pausar (Atalho: Tecla Espaço) -->
-            <button id="playPauseBtn" onclick="toggleTimer()" title="Iniciar/Pausar (Tecla Espaço)" class="flex-1 sm:flex-initial sm:min-w-[230px] px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-base sm:text-lg tracking-wide uppercase flex items-center justify-center gap-3 shadow-lg shadow-emerald-950 transition">
-                <i id="playPauseIcon" class="fa-solid fa-play"></i>
-                <span id="playPauseText">INICIAR</span>
-            </button>
-
-            <!-- Ajustes Finos e Reinício -->
-            <div class="flex items-center gap-2">
-                <button onclick="adjustTime(-60)" title="Diminuir 1 minuto" class="px-3 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs font-bold transition">
-                    -1m
-                </button>
-                <button onclick="adjustTime(60)" title="Adicionar 1 minuto" class="px-3 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs font-bold transition">
-                    +1m
-                </button>
-                <button onclick="confirmResetLevel()" title="Reiniciar Nível Atual" class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-amber-600/20 hover:text-amber-400 border border-transparent hover:border-amber-500/30 text-slate-300 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-rotate-left"></i>
-                    <span class="hidden md:inline">Reiniciar Nível</span>
-                </button>
-                <button onclick="confirmResetTournament()" title="Reiniciar Torneio" class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-red-600/20 hover:text-red-400 border border-transparent hover:border-red-500/30 text-slate-300 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-power-off"></i>
-                    <span class="hidden md:inline">Reiniciar Torneio</span>
-                </button>
-            </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-400 font-semibold">Aplicar tempo a todos (min):</span>
+          <input id="bulkMinutesInput" type="number" min="1" max="180" value="15" class="w-16 bg-slate-800 border border-white/15 rounded-lg px-2 py-1.5 text-center font-mono text-sm text-white" />
+          <button onclick="applyMinutesToAll()" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-xs font-bold border border-sky-400/30 cursor-pointer">
+            Aplicar
+          </button>
         </div>
-    </main>
+      </div>
 
-    <script>
-        // Estrutura inicial padrão: apenas Small Blind (sb), Big Blind (bb), duração (duration) e intervalos (isBreak)
-        const DEFAULT_LEVELS = [
-            { id: 1,  isBreak: false, duration: 15, sb: 100,   bb: 200 },
-            { id: 2,  isBreak: false, duration: 15, sb: 150,   bb: 300 },
-            { id: 3,  isBreak: false, duration: 15, sb: 200,   bb: 400 },
-            { id: 4,  isBreak: false, duration: 15, sb: 300,   bb: 600 },
-            { id: 5,  isBreak: true,  duration: 10, sb: 0,     bb: 0 },
-            { id: 6,  isBreak: false, duration: 15, sb: 400,   bb: 800 },
-            { id: 7,  isBreak: false, duration: 15, sb: 500,   bb: 1000 },
-            { id: 8,  isBreak: false, duration: 15, sb: 600,   bb: 1200 },
-            { id: 9,  isBreak: false, duration: 15, sb: 800,   bb: 1600 },
-            { id: 10, isBreak: true,  duration: 10, sb: 0,     bb: 0 },
-            { id: 11, isBreak: false, duration: 15, sb: 1000,  bb: 2000 },
-            { id: 12, isBreak: false, duration: 15, sb: 1500,  bb: 3000 },
-            { id: 13, isBreak: false, duration: 15, sb: 2000,  bb: 4000 },
-            { id: 14, isBreak: false, duration: 15, sb: 3000,  bb: 6000 },
-            { id: 15, isBreak: false, duration: 15, sb: 4000,  bb: 8000 },
-            { id: 16, isBreak: false, duration: 15, sb: 5000,  bb: 10000 },
-            { id: 17, isBreak: false, duration: 15, sb: 8000,  bb: 16000 },
-            { id: 18, isBreak: false, duration: 15, sb: 10000, bb: 20000 }
-        ];
+      <!-- Lista de níveis -->
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400">
+                <th class="py-2.5 px-2 w-14 text-center">#</th>
+                <th class="py-2.5 px-2 w-36">Tipo</th>
+                <th class="py-2.5 px-2">Small Blind</th>
+                <th class="py-2.5 px-2">Big Blind</th>
+                <th class="py-2.5 px-2 w-32">Tempo (min)</th>
+                <th class="py-2.5 px-2 w-36 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="editorTableBody" class="divide-y divide-white/5 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
 
-        // Estado global da aplicação (painel de jogadores recolhido/oculto por padrão)
-        let state = {
-            tournamentName: "BOMFIM POKER TOUR",
-            tournamentSub: "Campeonato Oficial de Poker",
-            startingStack: 20000,
-            rebuyStack: 20000,
-            levels: JSON.parse(JSON.stringify(DEFAULT_LEVELS)),
-            currentLevelIndex: 0,
-            secondsRemaining: 15 * 60,
-            elapsedSeconds: 0,
-            isRunning: false,
-            soundEnabled: true,
-            showStatsPanel: false,
-            stats: {
-                activePlayers: 18,
-                totalEntries: 18,
-                rebuys: 0,
-                addons: 0
-            }
-        };
+      <!-- Rodapé do modal -->
+      <div class="px-5 sm:px-7 py-4 border-t border-white/10 bg-slate-900/95 flex flex-wrap items-center justify-between gap-3">
+        <span id="editorCountInfo" class="text-xs text-slate-400 font-semibold">0 níveis configurados</span>
+        <div class="flex items-center gap-2.5">
+          <button onclick="closeEditorModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold cursor-pointer">
+            Cancelar
+          </button>
+          <button onclick="saveEditorChanges()" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black uppercase tracking-wider flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-check"></i> Salvar Estrutura
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        let timerInterval = null;
-        let audioCtx = null;
-        const STORAGE_KEY = "bomfim_poker_tour_state_v1";
+  <script>
+    const STORAGE_KEY = 'bomfim_poker_tour_v2';
 
-        // --- ALERTAS SONOROS VIA WEB AUDIO API (SEM ARQUIVOS EXTERNOS) ---
-        function initAudio() {
-            if (!audioCtx) {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                audioCtx = new AudioContextClass();
-            }
-            if (audioCtx.state === "suspended") {
-                audioCtx.resume();
-            }
+    const DEFAULT_LEVELS = [
+      { isBreak: false, sb: 25, bb: 50, durationMinutes: 15 },
+      { isBreak: false, sb: 50, bb: 100, durationMinutes: 15 },
+      { isBreak: false, sb: 75, bb: 150, durationMinutes: 15 },
+      { isBreak: false, sb: 100, bb: 200, durationMinutes: 15 },
+      { isBreak: false, sb: 150, bb: 300, durationMinutes: 15 },
+      { isBreak: false, sb: 200, bb: 400, durationMinutes: 15 },
+      { isBreak: true, sb: 0, bb: 0, durationMinutes: 10 },
+      { isBreak: false, sb: 300, bb: 600, durationMinutes: 15 },
+      { isBreak: false, sb: 400, bb: 800, durationMinutes: 15 },
+      { isBreak: false, sb: 500, bb: 1000, durationMinutes: 15 },
+      { isBreak: false, sb: 800, bb: 1600, durationMinutes: 15 },
+      { isBreak: false, sb: 1000, bb: 2000, durationMinutes: 15 },
+      { isBreak: true, sb: 0, bb: 0, durationMinutes: 10 },
+      { isBreak: false, sb: 1500, bb: 3000, durationMinutes: 15 },
+      { isBreak: false, sb: 2000, bb: 4000, durationMinutes: 15 },
+      { isBreak: false, sb: 3000, bb: 6000, durationMinutes: 15 }
+    ];
+
+    let state = {
+      levels: JSON.parse(JSON.stringify(DEFAULT_LEVELS)),
+      currentIndex: 0,
+      remainingSeconds: 15 * 60,
+      isRunning: false,
+      soundEnabled: true,
+      showPlayers: false,
+      players: {
+        playersLeft: 0,
+        entries: 0,
+        rebuys: 0,
+        addons: 0,
+        startingChips: 10000
+      }
+    };
+
+    let draftLevels = [];
+    let timerInterval = null;
+    let audioCtx = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          state.remainingSeconds = (state.levels[0]?.durationMinutes || 15) * 60;
+          return;
         }
-
-        function playBeep(freq = 820, duration = 0.14, type = "sine", volume = 0.35) {
-            if (!state.soundEnabled) return;
-            try {
-                initAudio();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-
-                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch (err) {
-                console.warn("Falha ao reproduzir alerta sonoro:", err);
-            }
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.levels) && parsed.levels.length > 0) {
+          state.levels = parsed.levels.map(lvl => ({
+            isBreak: Boolean(lvl.isBreak),
+            sb: Math.max(0, Number(lvl.sb) || 0),
+            bb: Math.max(0, Number(lvl.bb) || 0),
+            durationMinutes: Math.max(1, Number(lvl.durationMinutes) || 15)
+          }));
         }
-
-        function playLevelChime() {
-            if (!state.soundEnabled) return;
-            playBeep(587.33, 0.35, "triangle", 0.45);
-            setTimeout(() => playBeep(880, 0.65, "triangle", 0.5), 180);
+        state.currentIndex = Math.min(Math.max(0, Number(parsed.currentIndex) || 0), state.levels.length - 1);
+        const maxSec = (state.levels[state.currentIndex]?.durationMinutes || 15) * 60;
+        state.remainingSeconds = typeof parsed.remainingSeconds === 'number' && parsed.remainingSeconds >= 0
+          ? Math.min(parsed.remainingSeconds, maxSec)
+          : maxSec;
+        state.isRunning = false;
+        state.soundEnabled = parsed.soundEnabled !== undefined ? Boolean(parsed.soundEnabled) : true;
+        state.showPlayers = Boolean(parsed.showPlayers);
+        if (parsed.players) {
+          state.players = {
+            playersLeft: Math.max(0, Number(parsed.players.playersLeft) || 0),
+            entries: Math.max(0, Number(parsed.players.entries) || 0),
+            rebuys: Math.max(0, Number(parsed.players.rebuys) || 0),
+            addons: Math.max(0, Number(parsed.players.addons) || 0),
+            startingChips: Math.max(100, Number(parsed.players.startingChips) || 10000)
+          };
         }
+      } catch (e) {
+        state.remainingSeconds = (state.levels[0]?.durationMinutes || 15) * 60;
+      }
+    }
 
-        // --- SALVAMENTO AUTOMÁTICO EM LOCALSTORAGE ---
-        function saveState() {
-            try {
-                const payload = {
-                    tournamentName: state.tournamentName,
-                    tournamentSub: state.tournamentSub,
-                    startingStack: state.startingStack,
-                    rebuyStack: state.rebuyStack,
-                    levels: state.levels,
-                    currentLevelIndex: state.currentLevelIndex,
-                    secondsRemaining: state.secondsRemaining,
-                    elapsedSeconds: state.elapsedSeconds,
-                    soundEnabled: state.soundEnabled,
-                    showStatsPanel: state.showStatsPanel,
-                    stats: state.stats
-                };
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-            } catch (err) {
-                console.error("Erro ao salvar no localStorage:", err);
-            }
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          levels: state.levels,
+          currentIndex: state.currentIndex,
+          remainingSeconds: state.remainingSeconds,
+          soundEnabled: state.soundEnabled,
+          showPlayers: state.showPlayers,
+          players: state.players
+        }));
+      } catch (e) {}
+    }
+
+    function getAudioContext() {
+      if (!state.soundEnabled) return null;
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq = 880, duration = 0.16, delay = 0, type = 'sine', gainVal = 0.16) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const startTime = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(gainVal, startTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.02);
+    }
+
+    function playCountdownBeep() {
+      playTone(760, 0.14, 0, 'triangle', 0.18);
+    }
+
+    function playLevelEndChime() {
+      playTone(660, 0.18, 0, 'sine', 0.22);
+      playTone(880, 0.22, 0.2, 'sine', 0.22);
+      playTone(1174, 0.35, 0.42, 'sine', 0.24);
+    }
+
+    function formatTime(totalSeconds) {
+      const safe = Math.max(0, Math.floor(totalSeconds));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function formatNumber(num) {
+      return Number(num || 0).toLocaleString('pt-BR');
+    }
+
+    function getPlayableLevelNumber(idx) {
+      let count = 0;
+      for (let i = 0; i <= idx; i++) {
+        if (!state.levels[i]?.isBreak) count++;
+      }
+      return count || 1;
+    }
+
+    function render() {
+      const current = state.levels[state.currentIndex] || state.levels[0];
+      const totalDuration = Math.max(1, (current.durationMinutes || 15) * 60);
+      const pct = Math.max(0, Math.min(100, (state.remainingSeconds / totalDuration) * 100));
+
+      document.getElementById('clockDisplay').textContent = formatTime(state.remainingSeconds);
+      document.title = `${formatTime(state.remainingSeconds)} - BOMFIM POKER TOUR`;
+
+      const clockEl = document.getElementById('clockDisplay');
+      if (state.remainingSeconds > 0 && state.remainingSeconds <= 5) {
+        clockEl.classList.add('urgent-pulse');
+      } else {
+        clockEl.classList.remove('urgent-pulse');
+      }
+
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      const levelBadge = document.getElementById('levelBadge');
+      const totalLevelsBadge = document.getElementById('totalLevelsBadge');
+      totalLevelsBadge.textContent = `Bloco ${state.currentIndex + 1} de ${state.levels.length}`;
+
+      if (current.isBreak) {
+        levelBadge.textContent = 'INTERVALO';
+        levelBadge.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/35';
+        document.getElementById('blindBox').classList.add('hidden');
+        document.getElementById('breakBox').classList.remove('hidden');
+        document.getElementById('mainStage').classList.remove('felt-glow');
+        document.getElementById('mainStage').classList.add('break-glow');
+      } else {
+        const playableNum = getPlayableLevelNumber(state.currentIndex);
+        levelBadge.textContent = `NÍVEL ${playableNum}`;
+        levelBadge.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-widest bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
+        document.getElementById('blindBox').classList.remove('hidden');
+        document.getElementById('breakBox').classList.add('hidden');
+        document.getElementById('mainStage').classList.add('felt-glow');
+        document.getElementById('mainStage').classList.remove('break-glow');
+        document.getElementById('smallBlindValue').textContent = formatNumber(current.sb);
+        document.getElementById('bigBlindValue').textContent = formatNumber(current.bb);
+      }
+
+      const statusBadge = document.getElementById('statusBadge');
+      const startPauseIcon = document.getElementById('startPauseIcon');
+      const startPauseText = document.getElementById('startPauseText');
+      if (state.isRunning) {
+        statusBadge.textContent = 'EM ANDAMENTO';
+        statusBadge.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        startPauseIcon.className = 'fa-solid fa-pause';
+        startPauseText.textContent = 'Pausar';
+      } else {
+        statusBadge.textContent = 'PAUSADO';
+        statusBadge.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-white/10';
+        startPauseIcon.className = 'fa-solid fa-play';
+        startPauseText.textContent = 'Iniciar';
+      }
+
+      const nextIdx = state.currentIndex + 1;
+      const nextSummary = document.getElementById('nextLevelSummary');
+      if (nextIdx < state.levels.length) {
+        const nxt = state.levels[nextIdx];
+        if (nxt.isBreak) {
+          nextSummary.textContent = `Intervalo (${nxt.durationMinutes} min)`;
+        } else {
+          const nextPlayableNum = getPlayableLevelNumber(nextIdx);
+          nextSummary.textContent = `Nível ${nextPlayableNum} • SB ${formatNumber(nxt.sb)} / BB ${formatNumber(nxt.bb)} (${nxt.durationMinutes} min)`;
         }
+      } else {
+        nextSummary.textContent = 'Último nível da estrutura configurada';
+      }
 
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return;
-                const parsed = JSON.parse(raw);
-                state = {
-                    ...state,
-                    ...parsed,
-                    stats: { ...state.stats, ...(parsed.stats || {}) },
-                    isRunning: false
-                };
-                if (!Array.isArray(state.levels) || state.levels.length === 0) {
-                    state.levels = JSON.parse(JSON.stringify(DEFAULT_LEVELS));
-                }
-                if (state.currentLevelIndex < 0 || state.currentLevelIndex >= state.levels.length) {
-                    state.currentLevelIndex = 0;
-                    state.secondsRemaining = state.levels[0].duration * 60;
-                }
-            } catch (err) {
-                console.error("Erro ao carregar estado salvo:", err);
-            }
+      const soundIcon = document.getElementById('soundIcon');
+      soundIcon.className = state.soundEnabled
+        ? 'fa-solid fa-volume-high text-emerald-400'
+        : 'fa-solid fa-volume-xmark text-slate-500';
+
+      const playersPanel = document.getElementById('playersPanel');
+      const btnTogglePlayers = document.getElementById('btnTogglePlayers');
+      if (state.showPlayers) {
+        playersPanel.classList.remove('hidden');
+        btnTogglePlayers.classList.add('ring-2', 'ring-emerald-400/50');
+      } else {
+        playersPanel.classList.add('hidden');
+        btnTogglePlayers.classList.remove('ring-2', 'ring-emerald-400/50');
+      }
+
+      document.getElementById('statPlayersLeft').textContent = state.players.playersLeft;
+      document.getElementById('statEntries').textContent = state.players.entries;
+      document.getElementById('statRebuys').textContent = state.players.rebuys;
+      document.getElementById('statAddons').textContent = state.players.addons;
+      document.getElementById('inputStartingChips').value = state.players.startingChips;
+
+      const totalBuyIns = state.players.entries + state.players.rebuys + state.players.addons;
+      const totalChips = totalBuyIns * state.players.startingChips;
+      const avgStack = state.players.playersLeft > 0 ? Math.round(totalChips / state.players.playersLeft) : 0;
+      document.getElementById('statAvgStack').textContent = formatNumber(avgStack);
+    }
+
+    function tick() {
+      if (!state.isRunning) return;
+
+      if (state.remainingSeconds > 1) {
+        state.remainingSeconds -= 1;
+        if (state.remainingSeconds <= 5 && state.remainingSeconds >= 1) {
+          playCountdownBeep();
         }
-
-        // --- UTILITÁRIOS DE FORMATAÇÃO ---
-        function formatNumber(val) {
-            return Number(val || 0).toLocaleString("pt-BR");
+        saveState();
+        render();
+      } else {
+        state.remainingSeconds = 0;
+        playLevelEndChime();
+        if (state.currentIndex < state.levels.length - 1) {
+          state.currentIndex += 1;
+          state.remainingSeconds = Math.max(1, (state.levels[state.currentIndex].durationMinutes || 15) * 60);
+          saveState();
+          render();
+        } else {
+          state.isRunning = false;
+          stopLoop();
+          saveState();
+          render();
         }
+      }
+    }
 
-        function formatMMSS(totalSec) {
-            const sec = Math.max(0, Math.floor(totalSec));
-            const m = Math.floor(sec / 60);
-            const s = sec % 60;
-            return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    function startLoop() {
+      stopLoop();
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    function stopLoop() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function toggleStartPause() {
+      getAudioContext();
+      if (state.remainingSeconds <= 0) {
+        state.remainingSeconds = Math.max(1, (state.levels[state.currentIndex]?.durationMinutes || 15) * 60);
+      }
+      state.isRunning = !state.isRunning;
+      if (state.isRunning) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+      saveState();
+      render();
+    }
+
+    function resetCurrentLevel() {
+      state.isRunning = false;
+      stopLoop();
+      const current = state.levels[state.currentIndex] || state.levels[0];
+      state.remainingSeconds = Math.max(1, (current.durationMinutes || 15) * 60);
+      saveState();
+      render();
+    }
+
+    function prevLevel() {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        state.remainingSeconds = Math.max(1, (state.levels[state.currentIndex].durationMinutes || 15) * 60);
+        saveState();
+        render();
+      }
+    }
+
+    function nextLevel() {
+      if (state.currentIndex < state.levels.length - 1) {
+        state.currentIndex += 1;
+        state.remainingSeconds = Math.max(1, (state.levels[state.currentIndex].durationMinutes || 15) * 60);
+        saveState();
+        render();
+      }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      if (state.soundEnabled) {
+        getAudioContext();
+        playTone(880, 0.12, 0, 'sine', 0.14);
+      }
+      saveState();
+      render();
+    }
+
+    function togglePlayersDrawer() {
+      state.showPlayers = !state.showPlayers;
+      saveState();
+      render();
+    }
+
+    function changeStat(key, delta) {
+      state.players[key] = Math.max(0, (Number(state.players[key]) || 0) + delta);
+      saveState();
+      render();
+    }
+
+    function updateStartingChips(val) {
+      const num = Math.max(100, Number(val) || 10000);
+      state.players.startingChips = num;
+      saveState();
+      render();
+    }
+
+    function resetPlayersStats() {
+      state.players = {
+        playersLeft: 0,
+        entries: 0,
+        rebuys: 0,
+        addons: 0,
+        startingChips: state.players.startingChips || 10000
+      };
+      saveState();
+      render();
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const icon = document.getElementById('fullscreenIcon');
+      icon.className = document.fullscreenElement ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
+    });
+
+    function openEditorModal() {
+      draftLevels = JSON.parse(JSON.stringify(state.levels));
+      renderEditorTable();
+      document.getElementById('editorModal').classList.remove('hidden');
+    }
+
+    function closeEditorModal() {
+      document.getElementById('editorModal').classList.add('hidden');
+    }
+
+    function renderEditorTable() {
+      const tbody = document.getElementById('editorTableBody');
+      tbody.innerHTML = '';
+
+      let playableCount = 0;
+      draftLevels.forEach((lvl, idx) => {
+        if (!lvl.isBreak) playableCount++;
+        const label = lvl.isBreak ? 'INT' : `N${playableCount}`;
+
+        const tr = document.createElement('tr');
+        tr.className = lvl.isBreak ? 'bg-amber-500/5' : 'hover:bg-white/[0.02]';
+        tr.innerHTML = `
+          <td class="py-2 px-2 text-center font-mono font-bold text-xs ${lvl.isBreak ? 'text-amber-300' : 'text-emerald-400'}">${label}</td>
+          <td class="py-2 px-2">
+            <select onchange="updateDraftField(${idx}, 'isBreak', this.value === 'true')" class="w-full bg-slate-800 border border-white/15 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-200">
+              <option value="false" ${!lvl.isBreak ? 'selected' : ''}>Nível de Blind</option>
+              <option value="true" ${lvl.isBreak ? 'selected' : ''}>Intervalo</option>
+            </select>
+          </td>
+          <td class="py-2 px-2">
+            <input type="number" min="0" step="25" ${lvl.isBreak ? 'disabled' : ''} value="${lvl.isBreak ? 0 : lvl.sb}" onchange="updateDraftField(${idx}, 'sb', this.value)" class="w-full bg-slate-800 disabled:bg-slate-900/50 disabled:text-slate-600 border border-white/15 rounded-lg px-2.5 py-1.5 font-mono text-sm text-white" />
+          </td>
+          <td class="py-2 px-2">
+            <input type="number" min="0" step="25" ${lvl.isBreak ? 'disabled' : ''} value="${lvl.isBreak ? 0 : lvl.bb}" onchange="updateDraftField(${idx}, 'bb', this.value)" class="w-full bg-slate-800 disabled:bg-slate-900/50 disabled:text-slate-600 border border-white/15 rounded-lg px-2.5 py-1.5 font-mono text-sm text-white" />
+          </td>
+          <td class="py-2 px-2">
+            <input type="number" min="1" max="240" value="${lvl.durationMinutes}" onchange="updateDraftField(${idx}, 'durationMinutes', this.value)" class="w-full bg-slate-800 border border-white/15 rounded-lg px-2.5 py-1.5 font-mono text-sm text-white" />
+          </td>
+          <td class="py-2 px-2 text-right">
+            <div class="inline-flex items-center gap-1">
+              <button onclick="moveDraftLevel(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-300 text-xs cursor-pointer" title="Subir"><i class="fa-solid fa-arrow-up"></i></button>
+              <button onclick="moveDraftLevel(${idx}, 1)" ${idx === draftLevels.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-300 text-xs cursor-pointer" title="Descer"><i class="fa-solid fa-arrow-down"></i></button>
+              <button onclick="duplicateDraftLevel(${idx})" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs cursor-pointer" title="Duplicar"><i class="fa-solid fa-copy"></i></button>
+              <button onclick="removeDraftLevel(${idx})" ${draftLevels.length <= 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-500/25 disabled:opacity-30 text-rose-400 text-xs cursor-pointer" title="Excluir"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('editorCountInfo').textContent =
+        `${draftLevels.length} blocos no total (${playableCount} níveis de blind)`;
+    }
+
+    function updateDraftField(idx, field, value) {
+      if (!draftLevels[idx]) return;
+      if (field === 'isBreak') {
+        draftLevels[idx].isBreak = Boolean(value);
+        if (draftLevels[idx].isBreak) {
+          draftLevels[idx].sb = 0;
+          draftLevels[idx].bb = 0;
+          draftLevels[idx].durationMinutes = 10;
+        } else {
+          const prev = draftLevels[idx - 1];
+          const baseSb = prev && !prev.isBreak && prev.sb > 0 ? prev.sb * 2 : 25;
+          draftLevels[idx].sb = baseSb;
+          draftLevels[idx].bb = baseSb * 2;
+          draftLevels[idx].durationMinutes = 15;
         }
+        renderEditorTable();
+      } else if (field === 'durationMinutes') {
+        draftLevels[idx].durationMinutes = Math.max(1, Math.min(240, Number(value) || 15));
+      } else {
+        draftLevels[idx][field] = Math.max(0, Number(value) || 0);
+      }
+    }
 
-        function formatHHMMSS(totalSec) {
-            const sec = Math.max(0, Math.floor(totalSec));
-            const h = Math.floor(sec / 3600);
-            const m = Math.floor((sec % 3600) / 60);
-            const s = sec % 60;
-            return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    function addEditorLevel(isBreak) {
+      const last = draftLevels[draftLevels.length - 1];
+      if (isBreak) {
+        draftLevels.push({ isBreak: true, sb: 0, bb: 0, durationMinutes: 10 });
+      } else {
+        let ref = last;
+        if (ref && ref.isBreak) {
+          for (let i = draftLevels.length - 1; i >= 0; i--) {
+            if (!draftLevels[i].isBreak) { ref = draftLevels[i]; break; }
+          }
         }
-
-        function getPlayableLevelNumber(index) {
-            let count = 0;
-            for (let i = 0; i <= index; i++) {
-                if (!state.levels[i].isBreak) count++;
-            }
-            return count;
-        }
-
-        function getTimeToNextBreak() {
-            const current = state.levels[state.currentLevelIndex];
-            if (!current) return "--:--";
-            if (current.isBreak) return "EM INTERVALO";
-
-            let secondsLeft = state.secondsRemaining;
-            let found = false;
-
-            for (let i = state.currentLevelIndex + 1; i < state.levels.length; i++) {
-                if (state.levels[i].isBreak) {
-                    found = true;
-                    break;
-                }
-                secondsLeft += state.levels[i].duration * 60;
-            }
-
-            if (!found) return "Sem intervalo";
-            return `${Math.ceil(secondsLeft / 60)} min`;
-        }
-
-        // --- RENDERIZAÇÃO DA TELA ---
-        function renderUI() {
-            const current = state.levels[state.currentLevelIndex] || state.levels[0];
-            const next = state.levels[state.currentLevelIndex + 1] || null;
-            const totalLevelSec = Math.max(1, current.duration * 60);
-
-            document.getElementById("displayTournamentName").textContent = state.tournamentName || "BOMFIM POKER TOUR";
-            document.getElementById("displayTournamentSub").textContent = state.tournamentSub || "";
-
-            const levelBadge = document.getElementById("levelBadge");
-            if (current.isBreak) {
-                levelBadge.textContent = "INTERVALO";
-                levelBadge.className = "px-4 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 font-extrabold text-base sm:text-xl tracking-wider uppercase";
-            } else {
-                const lvlNum = getPlayableLevelNumber(state.currentLevelIndex);
-                levelBadge.textContent = `NÍVEL ${lvlNum}`;
-                levelBadge.className = "px-4 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-extrabold text-base sm:text-xl tracking-wider uppercase";
-            }
-
-            const statusBadge = document.getElementById("statusBadge");
-            if (state.isRunning) {
-                statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> RODANDO`;
-                statusBadge.className = "px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5";
-            } else {
-                statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> PAUSADO`;
-                statusBadge.className = "px-3 py-1 rounded-lg bg-amber-500/15 text-amber-400 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5";
-            }
-
-            document.getElementById("elapsedTimeDisplay").textContent = formatHHMMSS(state.elapsedSeconds);
-            document.getElementById("nextBreakDisplay").textContent = getTimeToNextBreak();
-
-            const timerEl = document.getElementById("timerDisplay");
-            timerEl.textContent = formatMMSS(state.secondsRemaining);
-
-            const progressBar = document.getElementById("progressBar");
-            const pct = Math.min(100, Math.max(0, (state.secondsRemaining / totalLevelSec) * 100));
-            progressBar.style.width = `${pct}%`;
-
-            timerEl.classList.remove("text-white", "text-amber-400", "text-red-500", "animate-urgent");
-            if (state.secondsRemaining <= 10 && state.secondsRemaining > 0) {
-                timerEl.classList.add("text-red-500", "animate-urgent");
-                progressBar.className = "h-full bg-red-500 rounded-full transition-all duration-300";
-            } else if (state.secondsRemaining <= 60) {
-                timerEl.classList.add("text-amber-400");
-                progressBar.className = "h-full bg-amber-400 rounded-full transition-all duration-300";
-            } else {
-                timerEl.classList.add("text-white");
-                progressBar.className = current.isBreak
-                    ? "h-full bg-gradient-to-r from-amber-500 to-amber-400 rounded-full transition-all duration-300"
-                    : "h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full transition-all duration-300";
-            }
-
-            // Blinds atuais (apenas Small Blind / Big Blind ou Intervalo)
-            const currentBlindsEl = document.getElementById("currentBlindsDisplay");
-            if (current.isBreak) {
-                currentBlindsEl.textContent = `INTERVALO (${current.duration} min)`;
-                currentBlindsEl.className = "font-mono font-extrabold text-3xl sm:text-5xl xl:text-6xl text-amber-400 tracking-tight";
-            } else {
-                currentBlindsEl.textContent = `${formatNumber(current.sb)} / ${formatNumber(current.bb)}`;
-                currentBlindsEl.className = "font-mono font-extrabold text-4xl sm:text-6xl xl:text-7xl text-emerald-400 tracking-tight tabular-nums";
-            }
-
-            // Próximo nível ou próximo intervalo
-            const nextLevelEl = document.getElementById("nextLevelDisplay");
-            if (!next) {
-                nextLevelEl.innerHTML = `<span class="text-slate-500">Último nível</span>`;
-            } else if (next.isBreak) {
-                nextLevelEl.innerHTML = `<span class="text-amber-400"><i class="fa-solid fa-mug-hot mr-1.5"></i>INTERVALO (${next.duration} min)</span>`;
-            } else {
-                nextLevelEl.textContent = `${formatNumber(next.sb)} / ${formatNumber(next.bb)}`;
-            }
-
-            // Botão Iniciar / Pausar
-            const playBtn = document.getElementById("playPauseBtn");
-            const playIcon = document.getElementById("playPauseIcon");
-            const playText = document.getElementById("playPauseText");
-            if (state.isRunning) {
-                playBtn.className = "flex-1 sm:flex-initial sm:min-w-[230px] px-6 py-3.5 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-white font-extrabold text-base sm:text-lg tracking-wide uppercase flex items-center justify-center gap-3 shadow-lg shadow-amber-950 transition";
-                playIcon.className = "fa-solid fa-pause";
-                playText.textContent = "PAUSAR";
-            } else {
-                playBtn.className = "flex-1 sm:flex-initial sm:min-w-[230px] px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-base sm:text-lg tracking-wide uppercase flex items-center justify-center gap-3 shadow-lg shadow-emerald-950 transition";
-                playIcon.className = "fa-solid fa-play";
-                playText.textContent = "INICIAR";
-            }
-
-            // Ícone de som
-            document.getElementById("soundIcon").className = state.soundEnabled
-                ? "fa-solid fa-volume-high text-emerald-400"
-                : "fa-solid fa-volume-xmark text-red-400";
-
-            renderStatsPanel();
-        }
-
-        function renderStatsPanel() {
-            const mainCol = document.getElementById("mainClockColumn");
-            const statsCol = document.getElementById("statsPanelColumn");
-            const toggleBtn = document.getElementById("toggleStatsBtn");
-
-            if (state.showStatsPanel) {
-                statsCol.classList.remove("hidden");
-                statsCol.classList.add("flex");
-                mainCol.classList.remove("lg:col-span-12");
-                mainCol.classList.add("lg:col-span-8");
-                toggleBtn.classList.add("ring-2", "ring-emerald-500/50");
-            } else {
-                statsCol.classList.add("hidden");
-                statsCol.classList.remove("flex");
-                mainCol.classList.remove("lg:col-span-8");
-                mainCol.classList.add("lg:col-span-12");
-                toggleBtn.classList.remove("ring-2", "ring-emerald-500/50");
-            }
-
-            const { activePlayers, totalEntries, rebuys, addons } = state.stats;
-            document.getElementById("statActivePlayers").textContent = activePlayers;
-            document.getElementById("statTotalEntries").textContent = totalEntries;
-            document.getElementById("statRebuys").textContent = rebuys;
-            document.getElementById("statAddons").textContent = addons;
-            document.getElementById("playersRatioText").textContent = `${activePlayers} / ${totalEntries}`;
-
-            const totalChips = (totalEntries * state.startingStack) + ((rebuys + addons) * state.rebuyStack);
-            const avgStack = activePlayers > 0 ? Math.round(totalChips / activePlayers) : 0;
-
-            document.getElementById("totalChipsDisplay").textContent = formatNumber(totalChips);
-            document.getElementById("avgStackDisplay").textContent = formatNumber(avgStack);
-
-            const miniList = document.getElementById("miniScheduleList");
-            miniList.innerHTML = "";
-            state.levels.forEach((lvl, idx) => {
-                const isCurrent = idx === state.currentLevelIndex;
-                const item = document.createElement("div");
-                item.onclick = () => jumpToLevel(idx);
-                item.className = `cursor-pointer px-3 py-1.5 rounded-lg text-xs flex items-center justify-between transition ${
-                    isCurrent
-                        ? "bg-emerald-500/20 border border-emerald-500/40 text-white font-bold"
-                        : idx < state.currentLevelIndex
-                            ? "text-slate-500 hover:bg-slate-800/50"
-                            : "text-slate-300 hover:bg-slate-800"
-                }`;
-
-                const leftText = lvl.isBreak
-                    ? `<span class="text-amber-400"><i class="fa-solid fa-mug-hot mr-1"></i>Intervalo</span>`
-                    : `Nível ${getPlayableLevelNumber(idx)}`;
-
-                const rightText = lvl.isBreak
-                    ? `${lvl.duration} min`
-                    : `${formatNumber(lvl.sb)}/${formatNumber(lvl.bb)} (${lvl.duration}m)`;
-
-                item.innerHTML = `<span>${leftText}</span><span class="font-mono tabular-nums">${rightText}</span>`;
-                miniList.appendChild(item);
-            });
-        }
-
-        // --- CONTROLE DO CRONÔMETRO ---
-        function toggleTimer() {
-            initAudio();
-            if (state.isRunning) {
-                pauseTimer();
-            } else {
-                startTimer();
-            }
-        }
-
-        function startTimer() {
-            if (state.isRunning) return;
-            state.isRunning = true;
-            renderUI();
-
-            timerInterval = setInterval(() => {
-                state.elapsedSeconds++;
-
-                if (state.secondsRemaining > 0) {
-                    state.secondsRemaining--;
-
-                    // Bipes regressivos nos últimos 5 segundos
-                    if (state.secondsRemaining <= 5 && state.secondsRemaining > 0) {
-                        playBeep(820, 0.12, "sine", 0.35);
-                    }
-
-                    // Som de virada de nível ou intervalo ao chegar a zero
-                    if (state.secondsRemaining === 0) {
-                        playLevelChime();
-                        if (state.currentLevelIndex < state.levels.length - 1) {
-                            state.currentLevelIndex++;
-                            state.secondsRemaining = state.levels[state.currentLevelIndex].duration * 60;
-                            const nextLvl = state.levels[state.currentLevelIndex];
-                            showToast(nextLvl.isBreak ? "Intervalo iniciado!" : `Nível ${getPlayableLevelNumber(state.currentLevelIndex)} iniciado!`);
-                        } else {
-                            pauseTimer();
-                            showToast("Fim da estrutura de níveis!");
-                        }
-                    }
-                }
-
-                saveState();
-                renderUI();
-            }, 1000);
-        }
-
-        function pauseTimer() {
-            state.isRunning = false;
-            clearInterval(timerInterval);
-            timerInterval = null;
-            saveState();
-            renderUI();
-        }
-
-        function nextLevel() {
-            if (state.currentLevelIndex < state.levels.length - 1) {
-                state.currentLevelIndex++;
-                state.secondsRemaining = state.levels[state.currentLevelIndex].duration * 60;
-                saveState();
-                renderUI();
-            } else {
-                showToast("Já está no último nível.");
-            }
-        }
-
-        function prevLevel() {
-            if (state.currentLevelIndex > 0) {
-                state.currentLevelIndex--;
-                state.secondsRemaining = state.levels[state.currentLevelIndex].duration * 60;
-                saveState();
-                renderUI();
-            } else {
-                state.secondsRemaining = state.levels[0].duration * 60;
-                saveState();
-                renderUI();
-            }
-        }
-
-        function jumpToLevel(idx) {
-            if (idx >= 0 && idx < state.levels.length) {
-                state.currentLevelIndex = idx;
-                state.secondsRemaining = state.levels[idx].duration * 60;
-                saveState();
-                renderUI();
-            }
-        }
-
-        function adjustTime(deltaSec) {
-            state.secondsRemaining = Math.max(5, state.secondsRemaining + deltaSec);
-            saveState();
-            renderUI();
-        }
-
-        function confirmResetLevel() {
-            openConfirm(
-                "Reiniciar Nível Atual",
-                "Deseja voltar o cronômetro deste nível para o tempo inicial?",
-                () => {
-                    state.secondsRemaining = state.levels[state.currentLevelIndex].duration * 60;
-                    saveState();
-                    renderUI();
-                    showToast("Nível reiniciado.");
-                }
-            );
-        }
-
-        function confirmResetTournament() {
-            openConfirm(
-                "Reiniciar Torneio",
-                "Isso pausará o relógio, voltará ao Nível 1 e zerará o tempo decorrido. Continuar?",
-                () => {
-                    pauseTimer();
-                    state.currentLevelIndex = 0;
-                    state.secondsRemaining = state.levels[0].duration * 60;
-                    state.elapsedSeconds = 0;
-                    saveState();
-                    renderUI();
-                    showToast("Torneio reiniciado.");
-                }
-            );
-        }
-
-        // --- JOGADORES E STACK MÉDIO ---
-        function adjustStat(key, delta) {
-            if (key === "activePlayers") {
-                state.stats.activePlayers = Math.max(0, state.stats.activePlayers + delta);
-                if (state.stats.activePlayers > state.stats.totalEntries) {
-                    state.stats.totalEntries = state.stats.activePlayers;
-                }
-            } else if (key === "totalEntries") {
-                state.stats.totalEntries = Math.max(0, state.stats.totalEntries + delta);
-                if (delta > 0) {
-                    state.stats.activePlayers += delta;
-                } else if (state.stats.activePlayers > state.stats.totalEntries) {
-                    state.stats.activePlayers = state.stats.totalEntries;
-                }
-            } else {
-                state.stats[key] = Math.max(0, state.stats[key] + delta);
-            }
-            saveState();
-            renderStatsPanel();
-        }
-
-        function toggleStatsPanel() {
-            state.showStatsPanel = !state.showStatsPanel;
-            saveState();
-            renderStatsPanel();
-        }
-
-        function toggleSound() {
-            state.soundEnabled = !state.soundEnabled;
-            if (state.soundEnabled) {
-                initAudio();
-                playBeep(880, 0.12);
-                showToast("Sons ativados.");
-            } else {
-                showToast("Sons desativados.");
-            }
-            saveState();
-            renderUI();
-        }
-
-        function toggleFullscreen() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(() => {
-                    showToast("Tela cheia indisponível neste modo de visualização.");
-                });
-            } else if (document.exitFullscreen) {
-                document.exitFullscreen();
-            }
-        }
-
-        // --- EDITOR DE BLINDS, INTERVALOS E DURAÇÃO ---
-        function openSettingsModal() {
-            document.getElementById("inputTournamentName").value = state.tournamentName;
-            document.getElementById("inputTournamentSub").value = state.tournamentSub;
-            document.getElementById("inputStartingStack").value = state.startingStack;
-            document.getElementById("inputRebuyStack").value = state.rebuyStack;
-            renderLevelsTable();
-            document.getElementById("settingsModal").classList.remove("hidden");
-            document.getElementById("settingsModal").classList.add("flex");
-        }
-
-        function closeSettingsModal() {
-            document.getElementById("settingsModal").classList.add("hidden");
-            document.getElementById("settingsModal").classList.remove("flex");
-            saveState();
-            renderUI();
-        }
-
-        function updateTournamentMeta() {
-            state.tournamentName = document.getElementById("inputTournamentName").value || "BOMFIM POKER TOUR";
-            state.tournamentSub = document.getElementById("inputTournamentSub").value || "";
-            state.startingStack = Math.max(0, parseInt(document.getElementById("inputStartingStack").value) || 0);
-            state.rebuyStack = Math.max(0, parseInt(document.getElementById("inputRebuyStack").value) || 0);
-            saveState();
-            renderUI();
-        }
-
-        function renderLevelsTable() {
-            const tbody = document.getElementById("levelsTableBody");
-            tbody.innerHTML = "";
-
-            state.levels.forEach((lvl, idx) => {
-                const tr = document.createElement("tr");
-                tr.className = lvl.isBreak
-                    ? "bg-amber-950/20 hover:bg-amber-950/30 transition"
-                    : "hover:bg-slate-800/40 transition";
-
-                const lvlBadge = lvl.isBreak
-                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 text-xs font-bold">PAUSA</span>`
-                    : `<span class="font-mono font-bold text-slate-300">#${getPlayableLevelNumber(idx)}</span>`;
-
-                tr.innerHTML = `
-                    <td class="py-2.5 px-3 text-center">${lvlBadge}</td>
-                    <td class="py-2.5 px-3">
-                        <select onchange="updateLevelField(${idx}, 'isBreak', this.value === 'true')" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-emerald-500">
-                            <option value="false" ${!lvl.isBreak ? "selected" : ""}>Blinds</option>
-                            <option value="true" ${lvl.isBreak ? "selected" : ""}>Intervalo</option>
-                        </select>
-                    </td>
-                    <td class="py-2.5 px-3">
-                        <input type="number" min="1" max="180" value="${lvl.duration}" onchange="updateLevelField(${idx}, 'duration', this.value)" class="w-20 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-sm text-white font-bold focus:outline-none focus:border-emerald-500">
-                    </td>
-                    <td class="py-2.5 px-3">
-                        ${lvl.isBreak
-                            ? '<span class="text-xs text-slate-500 italic">—</span>'
-                            : `<input type="number" min="0" step="25" value="${lvl.sb}" onchange="updateLevelField(${idx}, 'sb', this.value)" class="w-28 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-sm text-emerald-400 font-bold focus:outline-none focus:border-emerald-500">`
-                        }
-                    </td>
-                    <td class="py-2.5 px-3">
-                        ${lvl.isBreak
-                            ? '<span class="text-xs text-slate-500 italic">—</span>'
-                            : `<input type="number" min="0" step="50" value="${lvl.bb}" onchange="updateLevelField(${idx}, 'bb', this.value)" class="w-28 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-sm text-emerald-400 font-bold focus:outline-none focus:border-emerald-500">`
-                        }
-                    </td>
-                    <td class="py-2.5 px-3 text-right">
-                        <div class="inline-flex items-center gap-1">
-                            <button onclick="moveLevel(${idx}, -1)" ${idx === 0 ? "disabled" : ""} title="Mover para cima" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-300 text-xs flex items-center justify-center">
-                                <i class="fa-solid fa-arrow-up"></i>
-                            </button>
-                            <button onclick="moveLevel(${idx}, 1)" ${idx === state.levels.length - 1 ? "disabled" : ""} title="Mover para baixo" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-300 text-xs flex items-center justify-center">
-                                <i class="fa-solid fa-arrow-down"></i>
-                            </button>
-                            <button onclick="removeLevel(${idx})" title="Remover" class="w-7 h-7 rounded bg-slate-800 hover:bg-red-600/30 text-red-400 text-xs flex items-center justify-center ml-1">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                        </div>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        function updateLevelField(idx, field, rawVal) {
-            const lvl = state.levels[idx];
-            if (!lvl) return;
-
-            if (field === "isBreak") {
-                lvl.isBreak = rawVal;
-                if (lvl.isBreak) {
-                    lvl.duration = 10;
-                    lvl.sb = 0;
-                    lvl.bb = 0;
-                } else {
-                    lvl.sb = 100;
-                    lvl.bb = 200;
-                }
-            } else {
-                const parsedNum = Math.max(0, parseInt(rawVal) || 0);
-                lvl[field] = field === "duration" ? Math.max(1, parsedNum) : parsedNum;
-                if (field === "sb") {
-                    lvl.bb = parsedNum * 2;
-                }
-            }
-
-            if (idx === state.currentLevelIndex && field === "duration" && !state.isRunning) {
-                state.secondsRemaining = lvl.duration * 60;
-            }
-
-            saveState();
-            renderLevelsTable();
-            renderUI();
-        }
-
-        function addLevel(isBreak = false) {
-            const lastPlayable = [...state.levels].reverse().find(l => !l.isBreak);
-            const bulkMin = parseInt(document.getElementById("bulkMinutesInput").value) || 15;
-
-            if (isBreak) {
-                state.levels.push({
-                    id: Date.now(),
-                    isBreak: true,
-                    duration: 10,
-                    sb: 0,
-                    bb: 0
-                });
-            } else {
-                const nextSb = lastPlayable ? Math.round(lastPlayable.sb * 1.5) : 100;
-                state.levels.push({
-                    id: Date.now(),
-                    isBreak: false,
-                    duration: bulkMin,
-                    sb: nextSb,
-                    bb: nextSb * 2
-                });
-            }
-
-            saveState();
-            renderLevelsTable();
-            renderUI();
-            showToast(isBreak ? "Intervalo adicionado." : "Nível adicionado.");
-        }
-
-        function removeLevel(idx) {
-            if (state.levels.length <= 1) {
-                showToast("Mantenha pelo menos um nível na estrutura.");
-                return;
-            }
-            state.levels.splice(idx, 1);
-            if (state.currentLevelIndex >= state.levels.length) {
-                state.currentLevelIndex = state.levels.length - 1;
-                state.secondsRemaining = state.levels[state.currentLevelIndex].duration * 60;
-            }
-            saveState();
-            renderLevelsTable();
-            renderUI();
-        }
-
-        function moveLevel(idx, dir) {
-            const target = idx + dir;
-            if (target < 0 || target >= state.levels.length) return;
-            const temp = state.levels[idx];
-            state.levels[idx] = state.levels[target];
-            state.levels[target] = temp;
-            saveState();
-            renderLevelsTable();
-            renderUI();
-        }
-
-        function applyBulkDuration() {
-            const mins = Math.max(1, parseInt(document.getElementById("bulkMinutesInput").value) || 15);
-            state.levels.forEach(lvl => {
-                if (!lvl.isBreak) {
-                    lvl.duration = mins;
-                }
-            });
-            if (!state.levels[state.currentLevelIndex].isBreak && !state.isRunning) {
-                state.secondsRemaining = mins * 60;
-            }
-            saveState();
-            renderLevelsTable();
-            renderUI();
-            showToast(`Tempo padrão de ${mins} min aplicado a todos os níveis.`);
-        }
-
-        function applyPreset(key) {
-            if (!key) return;
-            const durations = { turbo: 10, regular: 15, deep: 20 };
-            const mins = durations[key] || 15;
-
-            state.levels = JSON.parse(JSON.stringify(DEFAULT_LEVELS)).map(lvl => ({
-                ...lvl,
-                duration: lvl.isBreak ? 10 : mins
-            }));
-            state.currentLevelIndex = 0;
-            state.secondsRemaining = state.levels[0].duration * 60;
-            document.getElementById("bulkMinutesInput").value = mins;
-            document.getElementById("presetSelect").value = "";
-
-            saveState();
-            renderLevelsTable();
-            renderUI();
-            showToast(`Ritmo ${key.toUpperCase()} (${mins} min) aplicado.`);
-        }
-
-        // --- NOTIFICAÇÕES E CONFIRMAÇÃO ---
-        function showToast(msg) {
-            const container = document.getElementById("toastContainer");
-            const el = document.createElement("div");
-            el.className = "bg-slate-800 border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all duration-300";
-            el.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> <span>${msg}</span>`;
-            container.appendChild(el);
-
-            setTimeout(() => {
-                el.classList.add("opacity-0", "-translate-y-2");
-                setTimeout(() => el.remove(), 300);
-            }, 2800);
-        }
-
-        let pendingConfirmAction = null;
-        function openConfirm(title, message, onOk) {
-            document.getElementById("confirmTitle").textContent = title;
-            document.getElementById("confirmMessage").textContent = message;
-            pendingConfirmAction = onOk;
-            const modal = document.getElementById("confirmModal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-        }
-
-        document.getElementById("confirmCancelBtn").addEventListener("click", () => {
-            document.getElementById("confirmModal").classList.add("hidden");
-            document.getElementById("confirmModal").classList.remove("flex");
-            pendingConfirmAction = null;
-        });
-
-        document.getElementById("confirmOkBtn").addEventListener("click", () => {
-            document.getElementById("confirmModal").classList.add("hidden");
-            document.getElementById("confirmModal").classList.remove("flex");
-            if (typeof pendingConfirmAction === "function") {
-                pendingConfirmAction();
-            }
-            pendingConfirmAction = null;
-        });
-
-        // --- ATALHOS DE TECLADO ---
-        document.addEventListener("keydown", (e) => {
-            const activeTag = document.activeElement ? document.activeElement.tagName : "";
-            if (["INPUT", "SELECT", "TEXTAREA"].includes(activeTag)) return;
-
-            if (e.code === "Space") {
-                e.preventDefault();
-                toggleTimer();
-            } else if (e.code === "ArrowRight") {
-                nextLevel();
-            } else if (e.code === "ArrowLeft") {
-                prevLevel();
-            }
-        });
-
-        document.addEventListener("fullscreenchange", () => {
-            const icon = document.getElementById("fullscreenIcon");
-            icon.className = document.fullscreenElement ? "fa-solid fa-compress" : "fa-solid fa-expand";
-        });
-
-        window.onload = function () {
-            loadState();
-            renderUI();
-        };
-    </script>
+        const nextSb = ref && !ref.isBreak && ref.sb > 0 ? Math.round(ref.sb * 1.5) : 500;
+        const nextBb = nextSb * 2;
+        const dur = ref ? ref.durationMinutes : 15;
+        draftLevels.push({ isBreak: false, sb: nextSb, bb: nextBb, durationMinutes: dur });
+      }
+      renderEditorTable();
+    }
+
+    function duplicateDraftLevel(idx) {
+      if (!draftLevels[idx]) return;
+      const copy = JSON.parse(JSON.stringify(draftLevels[idx]));
+      draftLevels.splice(idx + 1, 0, copy);
+      renderEditorTable();
+    }
+
+    function moveDraftLevel(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= draftLevels.length) return;
+      const temp = draftLevels[idx];
+      draftLevels[idx] = draftLevels[target];
+      draftLevels[target] = temp;
+      renderEditorTable();
+    }
+
+    function removeDraftLevel(idx) {
+      if (draftLevels.length <= 1) return;
+      draftLevels.splice(idx, 1);
+      renderEditorTable();
+    }
+
+    function applyMinutesToAll() {
+      const mins = Math.max(1, Math.min(240, Number(document.getElementById('bulkMinutesInput').value) || 15));
+      draftLevels = draftLevels.map(lvl => ({ ...lvl, durationMinutes: mins }));
+      renderEditorTable();
+    }
+
+    function restoreDefaultStructure() {
+      draftLevels = JSON.parse(JSON.stringify(DEFAULT_LEVELS));
+      renderEditorTable();
+    }
+
+    function saveEditorChanges() {
+      if (!Array.isArray(draftLevels) || draftLevels.length === 0) return;
+      const prevLevel = state.levels[state.currentIndex];
+      state.levels = draftLevels.map(lvl => ({
+        isBreak: Boolean(lvl.isBreak),
+        sb: lvl.isBreak ? 0 : Math.max(0, Number(lvl.sb) || 0),
+        bb: lvl.isBreak ? 0 : Math.max(0, Number(lvl.bb) || 0),
+        durationMinutes: Math.max(1, Math.min(240, Number(lvl.durationMinutes) || 15))
+      }));
+
+      if (state.currentIndex >= state.levels.length) {
+        state.currentIndex = state.levels.length - 1;
+      }
+
+      const newCurrent = state.levels[state.currentIndex];
+      const newMaxSec = newCurrent.durationMinutes * 60;
+      const prevMaxSec = prevLevel ? prevLevel.durationMinutes * 60 : newMaxSec;
+
+      if (!state.isRunning && state.remainingSeconds === prevMaxSec) {
+        state.remainingSeconds = newMaxSec;
+      } else if (state.remainingSeconds > newMaxSec) {
+        state.remainingSeconds = newMaxSec;
+      }
+
+      saveState();
+      closeEditorModal();
+      render();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const modalOpen = !document.getElementById('editorModal').classList.contains('hidden');
+      const tag = document.activeElement?.tagName?.toLowerCase();
+      if (modalOpen) {
+        if (e.key === 'Escape') closeEditorModal();
+        return;
+      }
+      if (e.code === 'Space' && tag !== 'input' && tag !== 'select' && tag !== 'textarea') {
+        e.preventDefault();
+        toggleStartPause();
+      }
+    });
+
+    loadState();
+    render();
+  </script>
 </body>
 </html>

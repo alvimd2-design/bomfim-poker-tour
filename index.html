@@ -90,7 +90,7 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-        <button id="btnTogglePlayers" onclick="togglePlayersDrawer()" class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-white/10 transition flex items-center gap-2 cursor-pointer" title="Mostrar ou ocultar painel de jogadores e stack médio">
+        <button id="btnTogglePlayers" onclick="togglePlayersDrawer()" class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-white/10 transition flex items-center gap-2 cursor-pointer" title="Mostrar ou ocultar painel de jogadores, stack médio e premiação">
           <i class="fa-solid fa-users text-emerald-400"></i>
           <span>Jogadores</span>
         </button>
@@ -124,7 +124,7 @@
           PAUSADO
         </span>
         <span id="totalLevelsBadge" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900/90 text-slate-400 border border-white/10">
-          Nível 1 de 16
+          Bloco 1 de 16
         </span>
       </div>
 
@@ -193,61 +193,190 @@
         </div>
       </div>
 
-      <!-- Painel opcional de jogadores e stack médio -->
-      <section id="playersPanel" class="hidden w-full max-w-5xl mt-5 glass-panel rounded-2xl p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
-            <i class="fa-solid fa-users text-emerald-400"></i>
-            Controle de Jogadores & Stack Médio
-          </h2>
+      <!-- Painel opcional de jogadores, stack médio e premiação -->
+      <section id="playersPanel" class="hidden w-full max-w-6xl mt-5 glass-panel rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="tabBtnStack" onclick="switchPlayerTab('stack')" class="px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 text-xs sm:text-sm font-extrabold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition">
+              <i class="fa-solid fa-coins"></i>
+              <span>Jogadores & Stack Médio</span>
+            </button>
+            <button id="tabBtnPayout" onclick="switchPlayerTab('payout')" class="px-4 py-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-amber-300 border border-white/10 text-xs sm:text-sm font-extrabold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition">
+              <i class="fa-solid fa-trophy text-amber-400"></i>
+              <span>Premiação</span>
+            </button>
+          </div>
+
           <button onclick="resetPlayersStats()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition cursor-pointer">
             <i class="fa-solid fa-trash-can mr-1"></i>Zerar Contadores
           </button>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
-          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3.5 flex flex-col items-center">
-            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-2">Restantes</span>
-            <div class="flex items-center gap-3">
-              <button onclick="changeStat('playersLeft', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">-</button>
-              <span id="statPlayersLeft" class="text-2xl font-black font-mono text-white">0</span>
-              <button onclick="changeStat('playersLeft', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">+</button>
+        <!-- Aba 1: Jogadores & Stack Médio -->
+        <div id="playerTabStack">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
+            <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3 flex flex-col items-center">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Inscritos</span>
+              <div class="flex items-center gap-2">
+                <button onclick="changeStat('registered', -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">-</button>
+                <input type="number" min="0" value="0" onchange="setStatDirect('registered', this.value)" id="inputRegistered" class="w-12 bg-transparent text-center text-xl font-black font-mono text-sky-300 focus:bg-slate-800 rounded outline-none" />
+                <button onclick="changeStat('registered', 1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">+</button>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3 flex flex-col items-center">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Restantes</span>
+              <div class="flex items-center gap-2">
+                <button onclick="changeStat('playersLeft', -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">-</button>
+                <input type="number" min="0" value="0" onchange="setStatDirect('playersLeft', this.value)" id="inputPlayersLeft" class="w-12 bg-transparent text-center text-xl font-black font-mono text-white focus:bg-slate-800 rounded outline-none" />
+                <button onclick="changeStat('playersLeft', 1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">+</button>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3 flex flex-col items-center">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Entradas</span>
+              <div class="flex items-center gap-2">
+                <button onclick="changeStat('entries', -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">-</button>
+                <input type="number" min="0" value="0" onchange="setStatDirect('entries', this.value)" id="inputEntries" class="w-12 bg-transparent text-center text-xl font-black font-mono text-emerald-400 focus:bg-slate-800 rounded outline-none" />
+                <button onclick="changeStat('entries', 1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">+</button>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3 flex flex-col items-center">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Rebuys</span>
+              <div class="flex items-center gap-2">
+                <button onclick="changeStat('rebuys', -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">-</button>
+                <input type="number" min="0" value="0" onchange="setStatDirect('rebuys', this.value)" id="inputRebuys" class="w-12 bg-transparent text-center text-xl font-black font-mono text-amber-400 focus:bg-slate-800 rounded outline-none" />
+                <button onclick="changeStat('rebuys', 1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">+</button>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3 flex flex-col items-center">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Add-ons</span>
+              <div class="flex items-center gap-2">
+                <button onclick="changeStat('addons', -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">-</button>
+                <input type="number" min="0" value="0" onchange="setStatDirect('addons', this.value)" id="inputAddons" class="w-12 bg-transparent text-center text-xl font-black font-mono text-sky-400 focus:bg-slate-800 rounded outline-none" />
+                <button onclick="changeStat('addons', 1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">+</button>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3 flex flex-col items-center">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Add-on Duplo</span>
+              <div class="flex items-center gap-2">
+                <button onclick="changeStat('doubleAddons', -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">-</button>
+                <input type="number" min="0" value="0" onchange="setStatDirect('doubleAddons', this.value)" id="inputDoubleAddons" class="w-12 bg-transparent text-center text-xl font-black font-mono text-purple-400 focus:bg-slate-800 rounded outline-none" />
+                <button onclick="changeStat('doubleAddons', 1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">+</button>
+              </div>
             </div>
           </div>
 
-          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3.5 flex flex-col items-center">
-            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-2">Entradas</span>
-            <div class="flex items-center gap-3">
-              <button onclick="changeStat('entries', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">-</button>
-              <span id="statEntries" class="text-2xl font-black font-mono text-emerald-400">0</span>
-              <button onclick="changeStat('entries', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">+</button>
+          <!-- Stack editável por modalidade + total de fichas e stack médio -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+            <div class="lg:col-span-8 bg-slate-900/75 border border-white/10 rounded-xl p-3.5">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-2.5">
+                Fichas por Tipo (Editável)
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div class="bg-slate-950/70 border border-white/10 rounded-lg p-2.5">
+                  <label for="chipsEntry" class="block text-[10px] uppercase tracking-wider text-emerald-300 font-bold mb-1">Entrada</label>
+                  <input id="chipsEntry" type="number" min="0" step="100" value="10000" onchange="updateChipConfig('entryChips', this.value)" class="w-full bg-slate-800 border border-white/10 rounded px-2 py-1 text-right font-mono text-xs sm:text-sm text-white" />
+                </div>
+                <div class="bg-slate-950/70 border border-white/10 rounded-lg p-2.5">
+                  <label for="chipsRebuy" class="block text-[10px] uppercase tracking-wider text-amber-300 font-bold mb-1">Rebuy</label>
+                  <input id="chipsRebuy" type="number" min="0" step="100" value="10000" onchange="updateChipConfig('rebuyChips', this.value)" class="w-full bg-slate-800 border border-white/10 rounded px-2 py-1 text-right font-mono text-xs sm:text-sm text-white" />
+                </div>
+                <div class="bg-slate-950/70 border border-white/10 rounded-lg p-2.5">
+                  <label for="chipsAddon" class="block text-[10px] uppercase tracking-wider text-sky-300 font-bold mb-1">Add-on</label>
+                  <input id="chipsAddon" type="number" min="0" step="100" value="15000" onchange="updateChipConfig('addonChips', this.value)" class="w-full bg-slate-800 border border-white/10 rounded px-2 py-1 text-right font-mono text-xs sm:text-sm text-white" />
+                </div>
+                <div class="bg-slate-950/70 border border-white/10 rounded-lg p-2.5">
+                  <label for="chipsDoubleAddon" class="block text-[10px] uppercase tracking-wider text-purple-300 font-bold mb-1">Add-on Duplo</label>
+                  <input id="chipsDoubleAddon" type="number" min="0" step="100" value="30000" onchange="updateChipConfig('doubleAddonChips', this.value)" class="w-full bg-slate-800 border border-white/10 rounded px-2 py-1 text-right font-mono text-xs sm:text-sm text-white" />
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+              <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3.5 flex flex-col items-center justify-center text-center">
+                <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1">Total Fichas</span>
+                <span id="statTotalChips" class="text-lg sm:text-xl font-black font-mono text-slate-200">0</span>
+              </div>
+              <div class="bg-slate-900/90 border border-emerald-500/30 rounded-xl p-3.5 flex flex-col items-center justify-center text-center">
+                <span class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold mb-1">Stack Médio</span>
+                <span id="statAvgStack" class="text-xl sm:text-2xl font-black font-mono text-emerald-400">0</span>
+              </div>
             </div>
           </div>
+        </div>
 
-          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3.5 flex flex-col items-center">
-            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-2">Rebuys</span>
-            <div class="flex items-center gap-3">
-              <button onclick="changeStat('rebuys', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">-</button>
-              <span id="statRebuys" class="text-2xl font-black font-mono text-amber-400">0</span>
-              <button onclick="changeStat('rebuys', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">+</button>
+        <!-- Aba 2: Premiação -->
+        <div id="playerTabPayout" class="hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Valores em R$ por modalidade + total arrecadado -->
+            <div class="lg:col-span-7 bg-slate-900/75 border border-white/10 rounded-xl p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="text-xs uppercase tracking-wider text-slate-300 font-extrabold">
+                  Valores em R$ por Modalidade (Editável)
+                </span>
+                <span class="text-[11px] text-slate-400">Soma automática conforme contadores</span>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+                <div class="bg-slate-950/70 border border-white/10 rounded-lg p-2.5">
+                  <label for="priceEntry" class="block text-[10px] uppercase tracking-wider text-emerald-300 font-bold mb-1">Entrada (R$)</label>
+                  <input id="priceEntry" type="number" min="0" step="1" value="50" onchange="updatePriceConfig('entryPrice', this.value)" class="w-full bg-slate-800 border border-white/10 rounded px-2 py-1 text-right font-mono text-xs sm:text-sm text-white" />
+                  <span id="subtotalEntry" class="block text-[11px] font-mono text-slate-400 text-right mt-1">R$ 0,00</span>
+                </div>
+
+                <div class="bg-slate-950/70 border border-white/10 rounded-lg p-2.5">
+                  <label for="priceRebuy" class="block text-[10px] uppercase tracking-wider text-amber-300 font-bold mb-1">Rebuy (R$)</label>
+                  <input id="priceRebuy" type="number" min="0" step="1" value="50" onchange="updatePriceConfig('rebuyPrice', this.value)" class="w-full bg-slate-800 border border-white/10 rounded px-2 py-1 text-right font-mono text-xs sm:text-sm text-white" />
+                  <span id="subtotalRebuy" class="block text-[11px] font-mono text-slate-400 text-right mt-1">R$ 0,00</span>
+                </div>
+
+                <div class="bg-slate-950/70 border border-white/10 rounded-lg p-2.5">
+                  <label for="priceAddon" class="block text-[10px] uppercase tracking-wider text-sky-300 font-bold mb-1">Add-on (R$)</label>
+                  <input id="priceAddon" type="number" min="0" step="1" value="50" onchange="updatePriceConfig('addonPrice', this.value)" class="w-full bg-slate-800 border border-white/10 rounded px-2 py-1 text-right font-mono text-xs sm:text-sm text-white" />
+                  <span id="subtotalAddon" class="block text-[11px] font-mono text-slate-400 text-right mt-1">R$ 0,00</span>
+                </div>
+
+                <div class="bg-slate-950/70 border border-white/10 rounded-lg p-2.5">
+                  <label for="priceDoubleAddon" class="block text-[10px] uppercase tracking-wider text-purple-300 font-bold mb-1">Add-on Duplo (R$)</label>
+                  <input id="priceDoubleAddon" type="number" min="0" step="1" value="100" onchange="updatePriceConfig('doubleAddonPrice', this.value)" class="w-full bg-slate-800 border border-white/10 rounded px-2 py-1 text-right font-mono text-xs sm:text-sm text-white" />
+                  <span id="subtotalDoubleAddon" class="block text-[11px] font-mono text-slate-400 text-right mt-1">R$ 0,00</span>
+                </div>
+              </div>
+
+              <div class="bg-slate-950/90 border border-amber-400/25 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold block">Premiação Total Calculada</span>
+                  <span id="payoutCountsSummary" class="text-xs text-slate-400 font-mono">0 Ent • 0 Reb • 0 Add • 0 Add2x</span>
+                </div>
+                <span id="totalPrizePool" class="text-2xl sm:text-3xl font-black font-mono text-amber-400">R$ 0,00</span>
+              </div>
             </div>
-          </div>
 
-          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3.5 flex flex-col items-center">
-            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-2">Add-ons</span>
-            <div class="flex items-center gap-3">
-              <button onclick="changeStat('addons', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">-</button>
-              <span id="statAddons" class="text-2xl font-black font-mono text-sky-400">0</span>
-              <button onclick="changeStat('addons', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">+</button>
-            </div>
-          </div>
+            <!-- Quantidade de premiados e porcentagem de cada colocado -->
+            <div class="lg:col-span-5 bg-slate-900/75 border border-white/10 rounded-xl p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <label for="inputPayoutCount" class="text-xs uppercase tracking-wider text-slate-300 font-extrabold">
+                    Quantidade de Premiados
+                  </label>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="changePayoutCount(-1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">-</button>
+                    <input id="inputPayoutCount" type="number" min="1" max="30" value="3" onchange="setPayoutCount(this.value)" class="w-14 bg-slate-800 border border-white/15 rounded-lg px-2 py-1 text-center font-mono text-sm font-bold text-white" />
+                    <button onclick="changePayoutCount(1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">+</button>
+                  </div>
+                </div>
 
-          <div class="col-span-2 sm:col-span-1 bg-slate-900/90 border border-emerald-500/25 rounded-xl p-3.5 flex flex-col items-center justify-center">
-            <span class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold mb-1">Stack Médio</span>
-            <span id="statAvgStack" class="text-xl sm:text-2xl font-black font-mono text-white">0</span>
-            <div class="mt-1.5 flex items-center gap-1 text-[11px] text-slate-400">
-              <span>Fichas:</span>
-              <input id="inputStartingChips" type="number" min="100" step="100" value="10000" onchange="updateStartingChips(this.value)" class="w-20 bg-slate-800 border border-white/10 rounded px-1.5 py-0.5 text-right font-mono text-slate-200 text-xs" />
+                <div id="payoutRowsContainer" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+              </div>
+
+              <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs font-mono">
+                <span id="payoutPercentTotal" class="font-bold text-emerald-400">Total: 100%</span>
+                <span id="payoutDistributedTotal" class="font-bold text-slate-200">Distribuído: R$ 0,00</span>
+              </div>
             </div>
           </div>
         </div>
@@ -337,7 +466,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'bomfim_poker_tour_v2';
+    const STORAGE_KEY = 'bomfim_poker_tour_v3';
 
     const DEFAULT_LEVELS = [
       { isBreak: false, sb: 25, bb: 50, durationMinutes: 15 },
@@ -358,6 +487,15 @@
       { isBreak: false, sb: 3000, bb: 6000, durationMinutes: 15 }
     ];
 
+    function getDefaultPercentages(count) {
+      if (count === 1) return [100];
+      if (count === 2) return [65, 35];
+      if (count === 3) return [50, 30, 20];
+      const base = Array.from({ length: count }, () => Math.floor(100 / count));
+      base[0] += 100 - base.reduce((a, b) => a + b, 0);
+      return base;
+    }
+
     let state = {
       levels: JSON.parse(JSON.stringify(DEFAULT_LEVELS)),
       currentIndex: 0,
@@ -365,12 +503,24 @@
       isRunning: false,
       soundEnabled: true,
       showPlayers: false,
+      activePlayerTab: 'stack',
       players: {
+        registered: 0,
         playersLeft: 0,
         entries: 0,
         rebuys: 0,
         addons: 0,
-        startingChips: 10000
+        doubleAddons: 0,
+        entryChips: 10000,
+        rebuyChips: 10000,
+        addonChips: 15000,
+        doubleAddonChips: 30000,
+        entryPrice: 50,
+        rebuyPrice: 50,
+        addonPrice: 50,
+        doubleAddonPrice: 100,
+        payoutCount: 3,
+        payoutPercentages: [50, 30, 20]
       }
     };
 
@@ -380,7 +530,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('bomfim_poker_tour_v2');
         if (!raw) {
           state.remainingSeconds = (state.levels[0]?.durationMinutes || 15) * 60;
           return;
@@ -402,13 +552,33 @@
         state.isRunning = false;
         state.soundEnabled = parsed.soundEnabled !== undefined ? Boolean(parsed.soundEnabled) : true;
         state.showPlayers = Boolean(parsed.showPlayers);
+        state.activePlayerTab = parsed.activePlayerTab === 'payout' ? 'payout' : 'stack';
+
         if (parsed.players) {
+          const p = parsed.players;
+          const count = Math.min(30, Math.max(1, Number(p.payoutCount) || 3));
+          let pcts = Array.isArray(p.payoutPercentages) ? p.payoutPercentages.map(n => Math.max(0, Number(n) || 0)) : getDefaultPercentages(count);
+          if (pcts.length !== count) {
+            const def = getDefaultPercentages(count);
+            pcts = Array.from({ length: count }, (_, i) => pcts[i] !== undefined ? pcts[i] : def[i]);
+          }
           state.players = {
-            playersLeft: Math.max(0, Number(parsed.players.playersLeft) || 0),
-            entries: Math.max(0, Number(parsed.players.entries) || 0),
-            rebuys: Math.max(0, Number(parsed.players.rebuys) || 0),
-            addons: Math.max(0, Number(parsed.players.addons) || 0),
-            startingChips: Math.max(100, Number(parsed.players.startingChips) || 10000)
+            registered: Math.max(0, Number(p.registered) || 0),
+            playersLeft: Math.max(0, Number(p.playersLeft) || 0),
+            entries: Math.max(0, Number(p.entries) || 0),
+            rebuys: Math.max(0, Number(p.rebuys) || 0),
+            addons: Math.max(0, Number(p.addons) || 0),
+            doubleAddons: Math.max(0, Number(p.doubleAddons) || 0),
+            entryChips: Math.max(0, Number(p.entryChips ?? p.startingChips) || 10000),
+            rebuyChips: Math.max(0, Number(p.rebuyChips ?? p.startingChips) || 10000),
+            addonChips: Math.max(0, Number(p.addonChips) || 15000),
+            doubleAddonChips: Math.max(0, Number(p.doubleAddonChips) || 30000),
+            entryPrice: Math.max(0, Number(p.entryPrice) || 0),
+            rebuyPrice: Math.max(0, Number(p.rebuyPrice) || 0),
+            addonPrice: Math.max(0, Number(p.addonPrice) || 0),
+            doubleAddonPrice: Math.max(0, Number(p.doubleAddonPrice) || 0),
+            payoutCount: count,
+            payoutPercentages: pcts
           };
         }
       } catch (e) {
@@ -424,6 +594,7 @@
           remainingSeconds: state.remainingSeconds,
           soundEnabled: state.soundEnabled,
           showPlayers: state.showPlayers,
+          activePlayerTab: state.activePlayerTab,
           players: state.players
         }));
       } catch (e) {}
@@ -479,12 +650,59 @@
       return Number(num || 0).toLocaleString('pt-BR');
     }
 
+    function formatCurrency(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
     function getPlayableLevelNumber(idx) {
       let count = 0;
       for (let i = 0; i <= idx; i++) {
         if (!state.levels[i]?.isBreak) count++;
       }
       return count || 1;
+    }
+
+    function renderPayoutRows(totalPrizePool) {
+      const container = document.getElementById('payoutRowsContainer');
+      const count = state.players.payoutCount;
+      if (state.players.payoutPercentages.length !== count) {
+        state.players.payoutPercentages = getDefaultPercentages(count);
+      }
+
+      container.innerHTML = '';
+      let pctSum = 0;
+      let distributedSum = 0;
+
+      for (let i = 0; i < count; i++) {
+        const pct = Math.max(0, Number(state.players.payoutPercentages[i]) || 0);
+        pctSum += pct;
+        const prizeValue = (totalPrizePool * pct) / 100;
+        distributedSum += prizeValue;
+
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-slate-950/75 border border-white/10 rounded-lg px-3 py-1.5';
+        row.innerHTML = `
+          <span class="text-xs font-extrabold font-mono text-amber-300 w-10">${i + 1}º</span>
+          <div class="flex items-center gap-1">
+            <input type="number" min="0" max="100" step="0.5" value="${pct}" onchange="updatePayoutPercent(${i}, this.value)" class="w-16 bg-slate-800 border border-white/10 rounded px-2 py-1 text-right font-mono text-xs text-white" />
+            <span class="text-xs text-slate-400 font-bold">%</span>
+          </div>
+          <span class="text-xs sm:text-sm font-black font-mono text-emerald-400 min-w-[92px] text-right">${formatCurrency(prizeValue)}</span>
+        `;
+        container.appendChild(row);
+      }
+
+      const pctEl = document.getElementById('payoutPercentTotal');
+      pctEl.textContent = `Total: ${Number(pctSum.toFixed(2))}%`;
+      if (Math.abs(pctSum - 100) < 0.01) {
+        pctEl.className = 'font-bold text-emerald-400';
+      } else if (pctSum > 100) {
+        pctEl.className = 'font-bold text-rose-400';
+      } else {
+        pctEl.className = 'font-bold text-amber-300';
+      }
+
+      document.getElementById('payoutDistributedTotal').textContent = `Distribuído: ${formatCurrency(distributedSum)}`;
     }
 
     function render() {
@@ -571,16 +789,62 @@
         btnTogglePlayers.classList.remove('ring-2', 'ring-emerald-400/50');
       }
 
-      document.getElementById('statPlayersLeft').textContent = state.players.playersLeft;
-      document.getElementById('statEntries').textContent = state.players.entries;
-      document.getElementById('statRebuys').textContent = state.players.rebuys;
-      document.getElementById('statAddons').textContent = state.players.addons;
-      document.getElementById('inputStartingChips').value = state.players.startingChips;
+      const isStackTab = state.activePlayerTab !== 'payout';
+      document.getElementById('playerTabStack').classList.toggle('hidden', !isStackTab);
+      document.getElementById('playerTabPayout').classList.toggle('hidden', isStackTab);
 
-      const totalBuyIns = state.players.entries + state.players.rebuys + state.players.addons;
-      const totalChips = totalBuyIns * state.players.startingChips;
-      const avgStack = state.players.playersLeft > 0 ? Math.round(totalChips / state.players.playersLeft) : 0;
+      document.getElementById('tabBtnStack').className = isStackTab
+        ? 'px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 text-xs sm:text-sm font-extrabold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition'
+        : 'px-4 py-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-emerald-300 border border-white/10 text-xs sm:text-sm font-extrabold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition';
+
+      document.getElementById('tabBtnPayout').className = !isStackTab
+        ? 'px-4 py-2 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/35 text-xs sm:text-sm font-extrabold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition'
+        : 'px-4 py-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-amber-300 border border-white/10 text-xs sm:text-sm font-extrabold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition';
+
+      const pl = state.players;
+      document.getElementById('inputRegistered').value = pl.registered;
+      document.getElementById('inputPlayersLeft').value = pl.playersLeft;
+      document.getElementById('inputEntries').value = pl.entries;
+      document.getElementById('inputRebuys').value = pl.rebuys;
+      document.getElementById('inputAddons').value = pl.addons;
+      document.getElementById('inputDoubleAddons').value = pl.doubleAddons;
+
+      document.getElementById('chipsEntry').value = pl.entryChips;
+      document.getElementById('chipsRebuy').value = pl.rebuyChips;
+      document.getElementById('chipsAddon').value = pl.addonChips;
+      document.getElementById('chipsDoubleAddon').value = pl.doubleAddonChips;
+
+      const totalChips =
+        (pl.entries * pl.entryChips) +
+        (pl.rebuys * pl.rebuyChips) +
+        (pl.addons * pl.addonChips) +
+        (pl.doubleAddons * pl.doubleAddonChips);
+
+      const avgStack = pl.playersLeft > 0 ? Math.round(totalChips / pl.playersLeft) : 0;
+      document.getElementById('statTotalChips').textContent = formatNumber(totalChips);
       document.getElementById('statAvgStack').textContent = formatNumber(avgStack);
+
+      document.getElementById('priceEntry').value = pl.entryPrice;
+      document.getElementById('priceRebuy').value = pl.rebuyPrice;
+      document.getElementById('priceAddon').value = pl.addonPrice;
+      document.getElementById('priceDoubleAddon').value = pl.doubleAddonPrice;
+
+      const subEntry = pl.entries * pl.entryPrice;
+      const subRebuy = pl.rebuys * pl.rebuyPrice;
+      const subAddon = pl.addons * pl.addonPrice;
+      const subDoubleAddon = pl.doubleAddons * pl.doubleAddonPrice;
+      const totalPrizePool = subEntry + subRebuy + subAddon + subDoubleAddon;
+
+      document.getElementById('subtotalEntry').textContent = formatCurrency(subEntry);
+      document.getElementById('subtotalRebuy').textContent = formatCurrency(subRebuy);
+      document.getElementById('subtotalAddon').textContent = formatCurrency(subAddon);
+      document.getElementById('subtotalDoubleAddon').textContent = formatCurrency(subDoubleAddon);
+      document.getElementById('totalPrizePool').textContent = formatCurrency(totalPrizePool);
+      document.getElementById('payoutCountsSummary').textContent =
+        `${pl.entries} Ent • ${pl.rebuys} Reb • ${pl.addons} Add • ${pl.doubleAddons} Add2x`;
+
+      document.getElementById('inputPayoutCount').value = pl.payoutCount;
+      renderPayoutRows(totalPrizePool);
     }
 
     function tick() {
@@ -680,26 +944,75 @@
       render();
     }
 
+    function switchPlayerTab(tabName) {
+      state.activePlayerTab = tabName === 'payout' ? 'payout' : 'stack';
+      saveState();
+      render();
+    }
+
     function changeStat(key, delta) {
       state.players[key] = Math.max(0, (Number(state.players[key]) || 0) + delta);
       saveState();
       render();
     }
 
-    function updateStartingChips(val) {
-      const num = Math.max(100, Number(val) || 10000);
-      state.players.startingChips = num;
+    function setStatDirect(key, val) {
+      state.players[key] = Math.max(0, Math.floor(Number(val) || 0));
+      saveState();
+      render();
+    }
+
+    function updateChipConfig(key, val) {
+      state.players[key] = Math.max(0, Number(val) || 0);
+      saveState();
+      render();
+    }
+
+    function updatePriceConfig(key, val) {
+      state.players[key] = Math.max(0, Number(val) || 0);
+      saveState();
+      render();
+    }
+
+    function setPayoutCount(val) {
+      const nextCount = Math.min(30, Math.max(1, Math.floor(Number(val) || 1)));
+      const currentPcts = state.players.payoutPercentages.slice(0, nextCount);
+      if (currentPcts.length < nextCount) {
+        const def = getDefaultPercentages(nextCount);
+        while (currentPcts.length < nextCount) {
+          currentPcts.push(def[currentPcts.length] ?? 0);
+        }
+      }
+      state.players.payoutCount = nextCount;
+      state.players.payoutPercentages = currentPcts;
+      saveState();
+      render();
+    }
+
+    function changePayoutCount(delta) {
+      setPayoutCount((Number(state.players.payoutCount) || 1) + delta);
+    }
+
+    function updatePayoutPercent(idx, val) {
+      const num = Math.max(0, Number(val) || 0);
+      if (!Array.isArray(state.players.payoutPercentages)) {
+        state.players.payoutPercentages = getDefaultPercentages(state.players.payoutCount);
+      }
+      state.players.payoutPercentages[idx] = num;
       saveState();
       render();
     }
 
     function resetPlayersStats() {
+      const p = state.players;
       state.players = {
+        ...p,
+        registered: 0,
         playersLeft: 0,
         entries: 0,
         rebuys: 0,
         addons: 0,
-        startingChips: state.players.startingChips || 10000
+        doubleAddons: 0
       };
       saveState();
       render();
